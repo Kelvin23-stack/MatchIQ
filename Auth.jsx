@@ -6,7 +6,7 @@ import {I} from './Icon'
 import {Btn,LogoMark} from './ui'
 import {Field,PasswordField,Strength,Checkbox,GoogleButton} from './Fields'
 
-const Brand=()=><button onClick={()=>{location.hash='landing'}} className="flex items-center gap-2 font-extrabold text-xl tracking-tight"><LogoMark/>Match<span style={{color:'rgb(var(--brand))'}}>IQ</span></button>;
+const Brand=()=><button onClick={()=>{location.hash='landing'}} className="flex items-center gap-2 font-extrabold text-xl tracking-tight"><LogoMark/><span>Match<span style={{color:'rgb(var(--brand))'}}>IQ</span></span></button>;
 function AuthShell({title,sub,children}){
  return <div className="min-h-screen lg:grid lg:grid-cols-[1.05fr_1fr]">
   <div className="hidden lg:flex relative overflow-hidden flex-col justify-between p-12 border-r border-line bg-gradient-to-br from-card via-bg2 to-bg"><div className="glow absolute inset-0 pointer-events-none"/>

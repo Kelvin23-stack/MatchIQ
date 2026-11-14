@@ -2,8 +2,8 @@
 // Each original file starts at a "// <FileName>" marker below. Keep the multi-file project if you plan to keep developing the app.
 // NOT in this file (they must stay separate): api/football.js (Vercel serverless function), package.json, index.html, index.css, vite.config.js, tailwind.config.js, postcss.config.js, the two stadium images.
 
-import React52 from "react";
-import React51, { useState as useState42, useEffect as useEffect22, useMemo as useMemo7 } from "react";
+import React53 from "react";
+import React52, { useState as useState42, useEffect as useEffect22, useMemo as useMemo7 } from "react";
 import { createContext } from "react";
 import { useState, useEffect } from "react";
 import { useState as useState4, useEffect as useEffect4, useMemo } from "react";
@@ -11,55 +11,56 @@ import { useState as useState3, useEffect as useEffect3, useCallback, useRef } f
 import { useState as useState2, useEffect as useEffect2 } from "react";
 import React, { createContext as createContext2, useContext, useState as useState5 } from "react";
 import React2, { createContext as createContext3, useContext as useContext2, useState as useState6 } from "react";
-import React10, { useState as useState10, useEffect as useEffect7, useContext as useContext5, useMemo as useMemo2 } from "react";
-import React6, { useState as useState8, useContext as useContext4 } from "react";
-import React4, { useState as useState7, useEffect as useEffect5, useContext as useContext3 } from "react";
+import React11, { useState as useState10, useEffect as useEffect7, useContext as useContext5, useMemo as useMemo2 } from "react";
+import React7, { useState as useState8, useContext as useContext4 } from "react";
+import React5, { useState as useState7, useEffect as useEffect5, useContext as useContext3 } from "react";
 import React3 from "react";
-import React5 from "react";
-import React7 from "react";
-import React9, { useState as useState9 } from "react";
-import React8, { useEffect as useEffect6 } from "react";
-import React45, { useState as useState38, useEffect as useEffect20, useContext as useContext21 } from "react";
-import React13 from "react";
-import React12, { useState as useState12, useContext as useContext7 } from "react";
-import React11, { useContext as useContext6, useState as useState11 } from "react";
-import React17, { useState as useState16 } from "react";
-import React14, { useState as useState13, useEffect as useEffect8, useMemo as useMemo3 } from "react";
-import React15, { useState as useState14, useContext as useContext8 } from "react";
-import React16, { useState as useState15 } from "react";
+import React4 from "react";
+import React6 from "react";
+import React8 from "react";
+import React10, { useState as useState9 } from "react";
+import React9, { useEffect as useEffect6 } from "react";
+import React46, { useState as useState38, useEffect as useEffect20, useContext as useContext21 } from "react";
+import React14 from "react";
+import React13, { useState as useState12, useContext as useContext7 } from "react";
+import React12, { useContext as useContext6, useState as useState11 } from "react";
+import React18, { useState as useState16 } from "react";
+import React15, { useState as useState13, useEffect as useEffect8, useMemo as useMemo3 } from "react";
+import React16, { useState as useState14, useContext as useContext8 } from "react";
+import React17, { useState as useState15 } from "react";
 import { useEffect as useEffect9 } from "react";
-import React29, { useState as useState25, useEffect as useEffect14 } from "react";
-import React21, { useState as useState19, useContext as useContext11, useEffect as useEffect11 } from "react";
-import React20, { useState as useState18, useContext as useContext10 } from "react";
-import React18 from "react";
-import React19, { useState as useState17, useEffect as useEffect10, useContext as useContext9 } from "react";
-import React23, { useState as useState20 } from "react";
-import React22 from "react";
-import React26, { useState as useState22 } from "react";
-import React24 from "react";
-import React25, { useState as useState21, useEffect as useEffect12, useRef as useRef2, useMemo as useMemo4, useContext as useContext12 } from "react";
-import React28, { useState as useState24 } from "react";
-import React27, { useState as useState23, useContext as useContext13, useRef as useRef3, useEffect as useEffect13 } from "react";
-import React32 from "react";
-import React31, { useState as useState27, useEffect as useEffect16 } from "react";
-import React30, { useState as useState26, useEffect as useEffect15, useRef as useRef4 } from "react";
-import React33, { useState as useState28, useContext as useContext14 } from "react";
-import React38, { useState as useState32, useContext as useContext15 } from "react";
-import React34, { useState as useState29 } from "react";
-import React35, { useState as useState30 } from "react";
-import React36, { useRef as useRef5, useState as useState31 } from "react";
-import React37 from "react";
-import React39, { useState as useState33, useContext as useContext16 } from "react";
-import React40, { useState as useState34, useEffect as useEffect17, useContext as useContext17 } from "react";
-import React42, { useState as useState36, useContext as useContext19, useMemo as useMemo5 } from "react";
-import React41, { useState as useState35, useEffect as useEffect18, useContext as useContext18 } from "react";
-import React43, { useContext as useContext20, useState as useState37, useEffect as useEffect19 } from "react";
-import React44, { useMemo as useMemo6 } from "react";
-import React46, { useState as useState39, useContext as useContext22 } from "react";
-import React47, { useState as useState40, useContext as useContext23 } from "react";
-import React48, { useContext as useContext24 } from "react";
-import React49, { useState as useState41, useEffect as useEffect21, useContext as useContext25 } from "react";
-import React50, { useContext as useContext26 } from "react";
+import React30, { useState as useState25, useEffect as useEffect14 } from "react";
+import React22, { useState as useState19, useContext as useContext11, useEffect as useEffect11 } from "react";
+import React21, { useState as useState18, useContext as useContext10 } from "react";
+import React19 from "react";
+import React20, { useState as useState17, useEffect as useEffect10, useContext as useContext9 } from "react";
+import React24, { useState as useState20 } from "react";
+import React23 from "react";
+import React27, { useState as useState22 } from "react";
+import React25 from "react";
+import React26, { useState as useState21, useEffect as useEffect12, useRef as useRef2, useMemo as useMemo4, useContext as useContext12 } from "react";
+import React29, { useState as useState24 } from "react";
+import React28, { useState as useState23, useContext as useContext13, useRef as useRef3, useEffect as useEffect13 } from "react";
+import React33 from "react";
+import React32, { useState as useState27, useEffect as useEffect16 } from "react";
+import React31, { useState as useState26, useEffect as useEffect15, useRef as useRef4 } from "react";
+import React34, { useState as useState28, useContext as useContext14 } from "react";
+import React39, { useState as useState32, useContext as useContext15 } from "react";
+import React35, { useState as useState29 } from "react";
+import React36, { useState as useState30 } from "react";
+import React37, { useRef as useRef5, useState as useState31 } from "react";
+import React38 from "react";
+import React40, { useState as useState33, useContext as useContext16 } from "react";
+import React41, { useState as useState34, useEffect as useEffect17, useContext as useContext17 } from "react";
+import React43, { useState as useState36, useContext as useContext19, useMemo as useMemo5 } from "react";
+import React42, { useState as useState35, useEffect as useEffect18, useContext as useContext18 } from "react";
+import React44, { useContext as useContext20, useState as useState37, useEffect as useEffect19 } from "react";
+import React45, { useMemo as useMemo6 } from "react";
+import React47, { useState as useState39, useContext as useContext22 } from "react";
+import React48, { useState as useState40, useContext as useContext23 } from "react";
+import React49, { useContext as useContext24 } from "react";
+import React50, { useState as useState41, useEffect as useEffect21, useContext as useContext25 } from "react";
+import React51, { useContext as useContext26 } from "react";
 import ReactDOM from "react-dom/client";
 import { motion as motion5 } from "framer-motion";
 import { motion as motion2, useScroll, useTransform, useSpring, useReducedMotion } from "framer-motion";
@@ -965,6 +966,11 @@ function AvatarArt({ a, s = 40 }) {
   return <div className="rounded-full grid place-items-center shrink-0" style={{ width: s, height: s, ...st }}><I n={p.icon} s={s * 0.48} /></div>;
 }
 
+// Logo.jsx
+var W = "M153.5 575.1L152.5 575.1L145.5 571.2L107.5 548.8L95.5 542.2L73.5 529.2L65.5 523.5L56.0 514.0L47.3 502.0L42.3 492.0L38.3 480.0L36.0 466.0L36.0 214.0L37.0 211.0L37.0 206.0L39.3 197.0L42.3 188.0L46.3 180.0L51.3 172.0L56.0 166.0L62.5 159.5L68.5 154.5L77.5 148.8L106.5 133.2L115.5 127.8L126.5 122.2L179.5 92.8L196.5 83.7L199.5 82.6L202.5 83.8L223.5 95.8L254.5 114.2L273.5 124.8L290.5 135.2L297.5 138.8L310.5 146.8L312.3 149.0L311.5 150.1L288.5 162.2L286.5 162.8L269.5 172.2L248.5 182.8L246.5 184.2L221.5 196.8L189.5 214.8L186.5 217.2L177.2 223.0L171.0 228.0L163.5 235.7L158.3 245.0L156.3 251.0L155.0 259.0L155.0 554.0L156.0 559.0L156.0 567.0L154.7 574.0ZM470.5 611.2L467.5 611.7L462.5 609.2L414.5 583.2L403.5 576.8L359.5 553.2L350.5 547.8L348.5 547.1L347.8 546.0L348.3 545.0L349.5 544.6L353.5 545.2L359.5 543.2L372.5 533.8L382.5 527.8L449.5 489.2L497.5 460.8L504.5 457.2L521.5 446.8L528.5 443.2L547.5 431.8L638.5 379.8L643.5 377.3L644.5 377.2L645.5 377.8L646.0 380.0L646.0 469.0L645.0 472.0L644.7 477.0L640.7 491.0L634.7 503.0L632.5 506.3L626.0 515.0L620.0 521.0L606.5 531.2L587.5 541.8L577.5 548.2L543.5 567.8L538.5 571.2L531.5 574.8L516.5 584.2L504.5 590.8L494.5 597.2Z";
+var L2 = "M529.5 409.3L528.3 409.0L528.0 407.0L528.0 255.0L526.7 249.0L524.7 244.0L520.0 236.0L512.5 228.5L508.5 225.8L483.5 212.2L476.5 207.8L474.5 207.2L432.5 183.2L425.5 178.8L418.5 175.2L411.5 170.8L404.5 167.2L385.5 155.8L378.5 152.2L359.5 140.8L338.5 129.2L333.5 125.8L326.5 122.2L300.5 106.8L255.5 81.2L243.5 73.8L236.5 70.2L230.3 66.0L229.8 65.0L230.3 64.0L254.5 49.8L261.5 46.2L280.5 34.8L305.5 20.8L315.5 15.8L332.5 10.8L338.5 10.5L341.5 9.5L349.5 9.5L352.5 10.5L358.5 10.5L368.5 12.8L379.5 16.8L385.5 19.8L390.5 23.2L402.5 29.8L467.5 68.2L479.5 74.8L489.5 81.2L506.5 90.8L531.5 106.2L536.5 108.8L605.5 149.8L616.5 157.5L627.0 168.0L632.7 176.0L638.7 187.0L642.7 198.0L644.0 204.0L644.0 208.0L645.0 211.0L644.9 342.0L643.5 343.7L632.5 349.8L620.5 357.2L606.5 364.8L601.5 368.2L594.5 371.8L532.5 408.2ZM335.5 267.2L331.5 267.2L327.5 265.2L292.5 241.2L288.6 238.0L288.4 237.0L291.7 230.0L294.3 223.0L299.2 212.0L302.2 207.0L305.5 205.8L316.5 203.5L319.5 203.5L322.5 202.5L328.5 202.5L331.5 201.5L355.5 201.5L358.5 202.5L363.5 202.5L366.5 203.5L369.5 203.5L382.5 206.8L393.5 211.8L400.5 215.8L402.5 217.7L402.7 220.0L388.7 257.0L387.5 259.1L384.5 260.5L379.5 260.5L376.5 261.5L372.5 261.5L369.5 262.5L364.5 262.5L361.5 263.5L356.5 263.5L353.5 264.5L343.5 265.5ZM475.5 328.6L472.5 328.2L445.5 319.2L439.5 316.8L430.5 314.2L428.2 313.0L423.3 306.0L404.7 275.0L401.3 270.0L399.3 266.0L399.3 264.0L414.3 225.0L415.5 224.2L421.5 224.5L424.5 225.8L442.5 240.5L454.5 253.7L465.7 269.0L468.7 274.0L477.7 292.0L482.0 304.0L481.7 309.0L480.3 313.0L477.7 324.0L476.7 327.0ZM256.5 363.2L255.5 363.1L254.0 362.0L225.3 333.0L225.0 328.0L227.0 319.0L227.0 314.0L230.0 299.0L238.3 273.0L240.5 269.5L268.5 252.8L280.5 246.8L282.5 246.8L323.5 276.0L324.0 281.0L323.0 284.0L323.0 293.0L322.0 296.0L322.0 305.0L321.0 308.0L321.0 316.0L320.0 319.0L319.9 326.0L319.5 327.0L312.5 331.2L284.5 346.8ZM203.5 356.3L202.5 356.0L202.1 355.0L202.0 348.0L201.0 345.0L201.0 333.0L202.0 329.0L202.0 322.0L204.3 310.0L206.3 302.0L212.3 285.0L218.3 273.0L223.5 264.7L224.5 263.9L225.7 265.0L228.6 270.0L228.7 271.0L222.3 289.0L219.0 302.0L217.0 316.0L216.0 319.0L216.0 326.0L215.0 329.0L215.0 333.0L208.3 345.0ZM436.5 446.3L435.5 446.5L434.5 445.4L428.7 435.0L427.5 433.8L423.5 432.5L419.5 432.5L416.5 431.5L412.5 431.5L409.5 430.5L405.5 430.5L395.5 428.5L390.5 428.4L388.5 427.3L388.1 426.0L388.0 405.0L387.0 400.0L387.0 377.0L386.0 372.0L386.3 361.0L399.5 348.5L402.5 346.5L413.5 335.5L416.5 333.5L422.2 328.0L426.5 325.2L429.5 325.8L435.5 328.2L444.5 330.8L447.5 332.2L470.5 339.8L473.5 340.8L474.3 342.0L474.0 353.0L475.0 356.0L475.0 369.0L476.0 372.0L476.0 379.0L477.0 382.0L477.2 392.0L469.7 407.0L461.5 419.3L451.0 433.0L440.5 443.5ZM330.5 447.2L327.5 447.9L323.5 447.2L312.5 444.2L301.5 440.2L281.5 430.2L268.5 421.5L266.0 419.0L265.1 417.0L265.0 414.0L264.0 411.0L264.0 404.0L263.0 401.0L263.0 396.0L262.0 393.0L262.0 388.0L261.0 385.0L260.7 374.0L261.5 372.8L320.5 338.8L324.5 337.1L371.5 359.7L373.8 361.0L374.9 363.0L375.0 381.0L376.0 385.0L376.0 420.0L377.0 424.0L376.7 427.0L375.5 428.2L369.5 431.2L348.5 440.2ZM358.5 479.1L355.5 479.5L335.5 479.5L331.5 478.5L325.5 478.5L322.5 477.5L319.5 477.5L307.5 475.2L285.5 468.2L264.5 457.2L251.5 447.5L238.0 434.0L230.5 424.3L228.1 420.0L228.5 419.2L230.5 419.5L245.5 424.2L258.5 426.8L276.5 439.2L293.5 448.2L309.5 454.2L325.5 457.8L333.5 465.5L341.2 471.0L359.1 478.0ZM350.5 672.2L339.5 672.5L336.5 671.5L326.5 670.5L316.5 667.2L309.5 664.3L282.5 649.2L277.5 645.8L226.5 616.2L221.5 612.8L209.5 606.2L197.5 598.8L190.5 595.2L186.5 592.3L186.0 588.0L186.0 462.0L186.5 459.2L187.5 458.9L198.5 464.8L214.5 474.2L225.5 479.8L232.5 484.2L239.5 487.8L330.5 540.2L338.5 543.2L343.5 543.8L353.5 548.8L386.5 567.2L430.5 590.8L450.5 602.2L461.5 607.8L466.7 611.0L467.0 612.0L466.5 612.5L459.5 617.2L452.5 620.8L447.5 624.2L437.5 629.8L383.5 662.2L377.5 665.2L366.5 669.2Z";
+var LogoGlyph = ({ size = 56, title }) => <svg data-brand="matchiq-logo" viewBox="0 0 683 683" width={size} height={size} role={title ? "img" : void 0} aria-label={title} aria-hidden={title ? void 0 : "true"} focusable="false" style={{ display: "block" }}><path d={W} fillRule="evenodd" style={{ fill: "rgb(var(--fg,255 255 255))" }} /><path d={L2} fillRule="evenodd" style={{ fill: "rgb(var(--logo-lime,178 251 19))" }} /></svg>;
+
 // ui.jsx
 function LiveCrest({ k, s }) {
   const r = TEAM_REG[k] || {}, [bad, setBad] = useState7(false);
@@ -977,7 +983,7 @@ var Av = ({ t, s = 36, me }) => {
   const c = AVC[[...t].reduce((a, x) => a + x.charCodeAt(0), 0) % AVC.length];
   return <div className="rounded-full grid place-items-center font-bold shrink-0" style={{ width: s, height: s, fontSize: s * 0.34, color: me ? "#080B0A" : c, background: me ? "#fff" : c + "22", border: "1px solid " + (me ? "#fff" : c + "55") }}>{t}</div>;
 };
-var LogoMark = ({ s = 32 }) => <span className="grid place-items-center shrink-0 text-ink" style={{ width: s, height: s, borderRadius: s * 0.3, background: "linear-gradient(145deg,#C8FF4D,#7ED300)", boxShadow: "0 6px 18px -8px rgba(163,255,18,.7), inset 0 1px 0 rgba(255,255,255,.5)" }}><I n="bolt" s={s * 0.56} /></span>;
+var LogoMark = ({ s = 32 }) => <span className="inline-block shrink-0" style={{ width: s, height: s }}><LogoGlyph size={s} /></span>;
 var Logo = ({ size = 32 }) => <div className="flex items-center gap-2 font-extrabold text-xl tracking-tight"><LogoMark s={size} /><span>Match<span style={{ color: "rgb(var(--brand))" }}>IQ</span></span></div>;
 var ClubBox = ({ k, s = 28 }) => {
   const c = T[k] ? T[k][1] : "#7A857E";
@@ -1001,9 +1007,6 @@ function Count({ to, suffix = "" }) {
 }
 
 // Loader.jsx
-var W = "M153.5 575.1L152.5 575.1L145.5 571.2L107.5 548.8L95.5 542.2L73.5 529.2L65.5 523.5L56.0 514.0L47.3 502.0L42.3 492.0L38.3 480.0L36.0 466.0L36.0 214.0L37.0 211.0L37.0 206.0L39.3 197.0L42.3 188.0L46.3 180.0L51.3 172.0L56.0 166.0L62.5 159.5L68.5 154.5L77.5 148.8L106.5 133.2L115.5 127.8L126.5 122.2L179.5 92.8L196.5 83.7L199.5 82.6L202.5 83.8L223.5 95.8L254.5 114.2L273.5 124.8L290.5 135.2L297.5 138.8L310.5 146.8L312.3 149.0L311.5 150.1L288.5 162.2L286.5 162.8L269.5 172.2L248.5 182.8L246.5 184.2L221.5 196.8L189.5 214.8L186.5 217.2L177.2 223.0L171.0 228.0L163.5 235.7L158.3 245.0L156.3 251.0L155.0 259.0L155.0 554.0L156.0 559.0L156.0 567.0L154.7 574.0ZM470.5 611.2L467.5 611.7L462.5 609.2L414.5 583.2L403.5 576.8L359.5 553.2L350.5 547.8L348.5 547.1L347.8 546.0L348.3 545.0L349.5 544.6L353.5 545.2L359.5 543.2L372.5 533.8L382.5 527.8L449.5 489.2L497.5 460.8L504.5 457.2L521.5 446.8L528.5 443.2L547.5 431.8L638.5 379.8L643.5 377.3L644.5 377.2L645.5 377.8L646.0 380.0L646.0 469.0L645.0 472.0L644.7 477.0L640.7 491.0L634.7 503.0L632.5 506.3L626.0 515.0L620.0 521.0L606.5 531.2L587.5 541.8L577.5 548.2L543.5 567.8L538.5 571.2L531.5 574.8L516.5 584.2L504.5 590.8L494.5 597.2Z";
-var L2 = "M529.5 409.3L528.3 409.0L528.0 407.0L528.0 255.0L526.7 249.0L524.7 244.0L520.0 236.0L512.5 228.5L508.5 225.8L483.5 212.2L476.5 207.8L474.5 207.2L432.5 183.2L425.5 178.8L418.5 175.2L411.5 170.8L404.5 167.2L385.5 155.8L378.5 152.2L359.5 140.8L338.5 129.2L333.5 125.8L326.5 122.2L300.5 106.8L255.5 81.2L243.5 73.8L236.5 70.2L230.3 66.0L229.8 65.0L230.3 64.0L254.5 49.8L261.5 46.2L280.5 34.8L305.5 20.8L315.5 15.8L332.5 10.8L338.5 10.5L341.5 9.5L349.5 9.5L352.5 10.5L358.5 10.5L368.5 12.8L379.5 16.8L385.5 19.8L390.5 23.2L402.5 29.8L467.5 68.2L479.5 74.8L489.5 81.2L506.5 90.8L531.5 106.2L536.5 108.8L605.5 149.8L616.5 157.5L627.0 168.0L632.7 176.0L638.7 187.0L642.7 198.0L644.0 204.0L644.0 208.0L645.0 211.0L644.9 342.0L643.5 343.7L632.5 349.8L620.5 357.2L606.5 364.8L601.5 368.2L594.5 371.8L532.5 408.2ZM335.5 267.2L331.5 267.2L327.5 265.2L292.5 241.2L288.6 238.0L288.4 237.0L291.7 230.0L294.3 223.0L299.2 212.0L302.2 207.0L305.5 205.8L316.5 203.5L319.5 203.5L322.5 202.5L328.5 202.5L331.5 201.5L355.5 201.5L358.5 202.5L363.5 202.5L366.5 203.5L369.5 203.5L382.5 206.8L393.5 211.8L400.5 215.8L402.5 217.7L402.7 220.0L388.7 257.0L387.5 259.1L384.5 260.5L379.5 260.5L376.5 261.5L372.5 261.5L369.5 262.5L364.5 262.5L361.5 263.5L356.5 263.5L353.5 264.5L343.5 265.5ZM475.5 328.6L472.5 328.2L445.5 319.2L439.5 316.8L430.5 314.2L428.2 313.0L423.3 306.0L404.7 275.0L401.3 270.0L399.3 266.0L399.3 264.0L414.3 225.0L415.5 224.2L421.5 224.5L424.5 225.8L442.5 240.5L454.5 253.7L465.7 269.0L468.7 274.0L477.7 292.0L482.0 304.0L481.7 309.0L480.3 313.0L477.7 324.0L476.7 327.0ZM256.5 363.2L255.5 363.1L254.0 362.0L225.3 333.0L225.0 328.0L227.0 319.0L227.0 314.0L230.0 299.0L238.3 273.0L240.5 269.5L268.5 252.8L280.5 246.8L282.5 246.8L323.5 276.0L324.0 281.0L323.0 284.0L323.0 293.0L322.0 296.0L322.0 305.0L321.0 308.0L321.0 316.0L320.0 319.0L319.9 326.0L319.5 327.0L312.5 331.2L284.5 346.8ZM203.5 356.3L202.5 356.0L202.1 355.0L202.0 348.0L201.0 345.0L201.0 333.0L202.0 329.0L202.0 322.0L204.3 310.0L206.3 302.0L212.3 285.0L218.3 273.0L223.5 264.7L224.5 263.9L225.7 265.0L228.6 270.0L228.7 271.0L222.3 289.0L219.0 302.0L217.0 316.0L216.0 319.0L216.0 326.0L215.0 329.0L215.0 333.0L208.3 345.0ZM436.5 446.3L435.5 446.5L434.5 445.4L428.7 435.0L427.5 433.8L423.5 432.5L419.5 432.5L416.5 431.5L412.5 431.5L409.5 430.5L405.5 430.5L395.5 428.5L390.5 428.4L388.5 427.3L388.1 426.0L388.0 405.0L387.0 400.0L387.0 377.0L386.0 372.0L386.3 361.0L399.5 348.5L402.5 346.5L413.5 335.5L416.5 333.5L422.2 328.0L426.5 325.2L429.5 325.8L435.5 328.2L444.5 330.8L447.5 332.2L470.5 339.8L473.5 340.8L474.3 342.0L474.0 353.0L475.0 356.0L475.0 369.0L476.0 372.0L476.0 379.0L477.0 382.0L477.2 392.0L469.7 407.0L461.5 419.3L451.0 433.0L440.5 443.5ZM330.5 447.2L327.5 447.9L323.5 447.2L312.5 444.2L301.5 440.2L281.5 430.2L268.5 421.5L266.0 419.0L265.1 417.0L265.0 414.0L264.0 411.0L264.0 404.0L263.0 401.0L263.0 396.0L262.0 393.0L262.0 388.0L261.0 385.0L260.7 374.0L261.5 372.8L320.5 338.8L324.5 337.1L371.5 359.7L373.8 361.0L374.9 363.0L375.0 381.0L376.0 385.0L376.0 420.0L377.0 424.0L376.7 427.0L375.5 428.2L369.5 431.2L348.5 440.2ZM358.5 479.1L355.5 479.5L335.5 479.5L331.5 478.5L325.5 478.5L322.5 477.5L319.5 477.5L307.5 475.2L285.5 468.2L264.5 457.2L251.5 447.5L238.0 434.0L230.5 424.3L228.1 420.0L228.5 419.2L230.5 419.5L245.5 424.2L258.5 426.8L276.5 439.2L293.5 448.2L309.5 454.2L325.5 457.8L333.5 465.5L341.2 471.0L359.1 478.0ZM350.5 672.2L339.5 672.5L336.5 671.5L326.5 670.5L316.5 667.2L309.5 664.3L282.5 649.2L277.5 645.8L226.5 616.2L221.5 612.8L209.5 606.2L197.5 598.8L190.5 595.2L186.5 592.3L186.0 588.0L186.0 462.0L186.5 459.2L187.5 458.9L198.5 464.8L214.5 474.2L225.5 479.8L232.5 484.2L239.5 487.8L330.5 540.2L338.5 543.2L343.5 543.8L353.5 548.8L386.5 567.2L430.5 590.8L450.5 602.2L461.5 607.8L466.7 611.0L467.0 612.0L466.5 612.5L459.5 617.2L452.5 620.8L447.5 624.2L437.5 629.8L383.5 662.2L377.5 665.2L366.5 669.2Z";
-var LogoGlyph = ({ size = 56 }) => <svg viewBox="0 0 683 683" width={size} height={size} aria-hidden="true" focusable="false" style={{ display: "block" }}><path d={W} fillRule="evenodd" style={{ fill: "rgb(var(--fg))" }} /><path d={L2} fillRule="evenodd" style={{ fill: "rgb(var(--brand))" }} /></svg>;
 var LogoLoader = ({ size = 56, label = "Loading", className = "" }) => <span role="status" aria-live="polite" className={`inline-flex shrink-0 ${className}`}><span className="logo-swing inline-block" style={{ width: size, height: size }}><LogoGlyph size={size} /></span><span className="sr-only">{label}</span></span>;
 var Loading = ({ label = "Loading…", size = 56, min = "min-h-[9rem]" }) => <div className={`grid place-items-center py-6 ${min}`}><div className="flex flex-col items-center gap-3"><LogoLoader size={size} label={label} /><p className="text-xs text-mute" aria-hidden="true">{label}</p></div></div>;
 
@@ -1339,7 +1342,7 @@ var PlayerAvatar = ({ p, s = 56, num: num2 = true }) => {
 var StatTile = ({ l, v, sub }) => <div className="rounded-2xl bg-card border border-line p-4"><p className="text-xs text-mute">{l}</p><p className="text-2xl font-extrabold mt-1.5 tabular-nums">{v}</p>{sub && <p className="text-[11px] text-mute mt-0.5">{sub}</p>}</div>;
 var Crumbs = ({ items }) => {
   const { nav } = useContext6(Ctx);
-  return <nav aria-label="Breadcrumb" className="flex flex-wrap items-center gap-1.5 text-xs text-mute mb-5">{items.map((it, i) => <React11.Fragment key={i}>{i > 0 && <I n="right" s={12} />}{it.go ? <button onClick={() => nav(it.go)} className="hover:text-white transition">{it.l}</button> : <span className="text-white font-semibold" aria-current="page">{it.l}</span>}</React11.Fragment>)}</nav>;
+  return <nav aria-label="Breadcrumb" className="flex flex-wrap items-center gap-1.5 text-xs text-mute mb-5">{items.map((it, i) => <React12.Fragment key={i}>{i > 0 && <I n="right" s={12} />}{it.go ? <button onClick={() => nav(it.go)} className="hover:text-white transition">{it.l}</button> : <span className="text-white font-semibold" aria-current="page">{it.l}</span>}</React12.Fragment>)}</nav>;
 };
 var Empty = ({ icon = "empty", title, body, children }) => <div className="rounded-2xl border border-dashed border-line p-10 text-center text-mute"><I n={icon} s={28} c="mx-auto mb-3" /><p className="font-bold text-white">{title}</p>{body && <p className="text-sm mt-1 max-w-md mx-auto">{body}</p>}<div className="mt-4">{children}</div></div>;
 
@@ -1799,7 +1802,7 @@ function Composer({ club: club2 }) {
   const { post } = useSocial();
   const { store } = useContext11(Ctx);
   const [t, setT] = useState19(""), [mid, setMid] = useState19(""), [att, setAtt] = useState19(false), [imgs, setImgs] = useState19([]), [err, setErr] = useState19("");
-  const fileRef = React21.useRef();
+  const fileRef = React22.useRef();
   const pick = async (e) => {
     const fs = [...e.target.files].slice(0, 4 - imgs.length);
     e.target.value = "";
@@ -2905,7 +2908,7 @@ function Shell({ tab, route }) {
 // Auth.jsx
 var Brand = () => <button onClick={() => {
   location.hash = "landing";
-}} className="flex items-center gap-2 font-extrabold text-xl tracking-tight"><LogoMark />Match<span style={{ color: "rgb(var(--brand))" }}>IQ</span></button>;
+}} className="flex items-center gap-2 font-extrabold text-xl tracking-tight"><LogoMark /><span>Match<span style={{ color: "rgb(var(--brand))" }}>IQ</span></span></button>;
 function AuthShell({ title, sub, children }) {
   return <div className="min-h-screen lg:grid lg:grid-cols-[1.05fr_1fr]">
   <div className="hidden lg:flex relative overflow-hidden flex-col justify-between p-12 border-r border-line bg-gradient-to-br from-card via-bg2 to-bg"><div className="glow absolute inset-0 pointer-events-none" />

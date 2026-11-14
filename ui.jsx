@@ -1,9 +1,9 @@
 import React,{useState,useEffect,useContext} from 'react'
 import {T,TEAM_REG,isBrand} from './data'
 import {initials} from './intelHelpers'
-import {I} from './Icon'
 import {AvatarArt} from './Avatar'
 import {ME} from './compData'
+import {LogoGlyph} from './Logo'
 
 function LiveCrest({k,s}){const r=TEAM_REG[k]||{},[bad,setBad]=useState(false);
  return r.logo&&!bad?<img src={r.logo} alt={`${r.name||''} logo`} loading="lazy" referrerPolicy="no-referrer" onError={()=>setBad(true)} className="object-contain shrink-0" style={{width:s,height:s}}/>
@@ -13,7 +13,8 @@ export const Crest=({k,s=44})=>isBrand(k)?<div className="rounded-full grid plac
 const AVC=['#5AA9FF','#FF8A3D','#B388FF','#34D399','#FF6FB5','#22D3EE','#F5C451'];
 export const Av=({t,s=36,me})=>{if(me&&ME.avatar)return <AvatarArt a={ME.avatar} s={s}/>;const c=AVC[[...t].reduce((a,x)=>a+x.charCodeAt(0),0)%AVC.length];return <div className="rounded-full grid place-items-center font-bold shrink-0" style={{width:s,height:s,fontSize:s*.34,color:me?'#080B0A':c,background:me?'#fff':c+'22',border:'1px solid '+(me?'#fff':c+'55')}}>{t}</div>}
 
-export const LogoMark=({s=32})=><span className="grid place-items-center shrink-0 text-ink" style={{width:s,height:s,borderRadius:s*.3,background:'linear-gradient(145deg,#C8FF4D,#7ED300)',boxShadow:'0 6px 18px -8px rgba(163,255,18,.7), inset 0 1px 0 rgba(255,255,255,.5)'}}><I n="bolt" s={s*.56}/></span>;
+// The real MatchIQ logo (Logo.jsx). `s` is the height/width of its square box; the artwork keeps its own proportions and transparency.
+export const LogoMark=({s=32})=><span className="inline-block shrink-0" style={{width:s,height:s}}><LogoGlyph size={s}/></span>;
 export const Logo=({size=32})=><div className="flex items-center gap-2 font-extrabold text-xl tracking-tight"><LogoMark s={size}/><span>Match<span style={{color:'rgb(var(--brand))'}}>IQ</span></span></div>;
 export const ClubBox=({k,s=28})=>{const c=T[k]?T[k][1]:'#7A857E';return <span className="inline-grid place-items-center shrink-0 font-extrabold text-[#fff]" style={{width:s,height:s*1.12,borderRadius:s*.22,fontSize:s*.3,background:`linear-gradient(160deg,${c},${c}88)`,boxShadow:`inset 0 0 0 1px rgba(255,255,255,.25)`}}>{k}</span>};
 

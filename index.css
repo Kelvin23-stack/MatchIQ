@@ -35,6 +35,10 @@ body{background:rgb(var(--bg));color:rgb(var(--fg));transition:background .25s,c
 :root{--brand:163 255 18;--sky:90 169 255;--gold:245 196 81;--flame:255 138 61}
 html[data-theme=light]{--brand:77 138 0;--sky:29 100 200;--gold:161 107 10;--flame:210 80 10}
 .scope-dark{--brand:163 255 18;--sky:90 169 255;--gold:245 196 81;--flame:255 138 61}
+/* MatchIQ logo lime: the artwork's own colour on dark, deeper green on light so the ball panels stay legible. The white part follows --fg. */
+:root{--logo-lime:178 251 19}
+html[data-theme=light]{--logo-lime:77 138 0}
+.scope-dark{--logo-lime:178 251 19}
 .chat-bg{background-image:radial-gradient(rgb(var(--line)) 1px,transparent 1px);background-size:18px 18px}
 @keyframes fresh{from{background:rgba(163,255,18,.12)}to{background:transparent}}.fresh{animation:fresh 2.5s ease-out}
 html[data-theme=light] [style*="color: rgb(52, 211, 153)"]{color:#047857!important}
