@@ -1,5 +1,6 @@
 import React,{useState,useEffect,useContext} from 'react'
-import {T,TEAM_REG,isBrand} from './data'
+import {T,TEAM_REG,isBrand,isLiveTeam} from './data'
+import {getClub,getClubColor} from './clubs'
 import {initials} from './intelHelpers'
 import {AvatarArt} from './Avatar'
 import {ME} from './compData'
@@ -8,7 +9,13 @@ import {LogoGlyph} from './Logo'
 function LiveCrest({k,s}){const r=TEAM_REG[k]||{},[bad,setBad]=useState(false);
  return r.logo&&!bad?<img src={r.logo} alt={`${r.name||''} logo`} loading="lazy" referrerPolicy="no-referrer" onError={()=>setBad(true)} className="object-contain shrink-0" style={{width:s,height:s}}/>
  :<div className="rounded-full grid place-items-center font-extrabold shrink-0 border border-line bg-bg2 text-mute" style={{width:s,height:s,fontSize:s*.3}}>{initials(r.name||k)}</div>}
-export const Crest=({k,s=44})=>isBrand(k)?<div className="rounded-full grid place-items-center font-extrabold shrink-0 border border-white/10" style={{width:s,height:s,fontSize:s*.3,background:`radial-gradient(circle at 30% 25%,${T[k][1]}55,#0c110e)`,color:T[k][1]}}>{k}</div>:<LiveCrest k={k} s={s}/>;
+// The coloured-circle crest (code on a club-colour gradient): the original look, still used whenever a real logo is not available.
+const CodeCircle=({label,col,s})=><div className="rounded-full grid place-items-center font-extrabold shrink-0 border border-white/10" style={{width:s,height:s,fontSize:s*.3,background:`radial-gradient(circle at 30% 25%,${col}55,#0c110e)`,color:col}}>{label}</div>;
+// Static club (clubs.json): its real logo, or the coloured circle if the logo is missing, fails to load, or is still under review (e.g. Marseille).
+function StaticCrest({c,s}){const [bad,setBad]=useState(false),logo=!bad&&c.logo&&!c.review.length?c.logo:null;
+ return logo?<img src={logo} alt={`${c.name} logo`} loading="lazy" decoding="async" onError={()=>setBad(true)} className="object-contain shrink-0" style={{width:s,height:s}}/>:<CodeCircle label={c.legacy[0]||initials(c.name)} col={getClubColor(c.id)} s={s}/>}
+// Live provider teams ("T<id>") never reach the static resolver: they keep LiveCrest and their provider logo exactly as before.
+export const Crest=({k,s=44})=>{const c=isLiveTeam(k)?null:getClub(k);return c?<StaticCrest key={c.id} c={c} s={s}/>:isBrand(k)?<CodeCircle label={k} col={T[k][1]} s={s}/>:<LiveCrest k={k} s={s}/>};
 
 const AVC=['#5AA9FF','#FF8A3D','#B388FF','#34D399','#FF6FB5','#22D3EE','#F5C451'];
 export const Av=({t,s=36,me})=>{if(me&&ME.avatar)return <AvatarArt a={ME.avatar} s={s}/>;const c=AVC[[...t].reduce((a,x)=>a+x.charCodeAt(0),0)%AVC.length];return <div className="rounded-full grid place-items-center font-bold shrink-0" style={{width:s,height:s,fontSize:s*.34,color:me?'#080B0A':c,background:me?'#fff':c+'22',border:'1px solid '+(me?'#fff':c+'55')}}>{t}</div>}
