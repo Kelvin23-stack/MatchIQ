@@ -19,6 +19,16 @@ import manifest from './clubs.json'
 // The neutral colour data.js already uses for teams without a verified brand colour.
 export const CLUB_COLOR_FALLBACK = '#7A857E'
 
+// Picker groupings: the asset folders the artwork is filed under, labelled by country.
+// These are NOT claims about a club's current league or competition.
+export const CLUB_GROUPS = Object.freeze([
+  Object.freeze({ id: 'premier-league', label: 'England' }),
+  Object.freeze({ id: 'laliga', label: 'Spain' }),
+  Object.freeze({ id: 'serie-a', label: 'Italy' }),
+  Object.freeze({ id: 'bundesliga', label: 'Germany' }),
+  Object.freeze({ id: 'ligue-1', label: 'France' }),
+])
+
 // Lookup-key normalisation. This MUST stay identical to clubKey() in make-clubs.mjs, which builds and validates the
 // manifest with the same rules (test-clubs.mjs fails if the two ever disagree).
 //   "Atlético Madrid" -> "atletico madrid"   "A.C. Milan" -> "ac milan"   "Brighton & Hove" -> "brighton and hove"
@@ -79,9 +89,47 @@ export function createClubResolver(data) {
     return byKey.get(clubKey(raw)) || null
   }
 
+  // ---- list + search (used by the club picker) --------------------------------------------------------------------
+  const all = Object.freeze([...byId.values()])
+  // Search ignores spaces entirely, so "1.FC Köln", "FC Koln" and "1. FC Köln" all reach the same club.
+  const squash = (v) => clubKey(v).replace(/ /g, '')
+  const forms = (club) => [club.name, ...club.aliases].map((s) => ({ sq: squash(s), tokens: clubKey(s).split(' ').filter(Boolean) }))
+  const index = all.map((club) => ({ club, forms: forms(club), legacy: club.legacy.map(squash) }))
+
+  // Every club that matches the query, best match first. Ambiguous words ("milan", "real") return all their clubs.
+  // Rank: 0 exact name/alias/code, 1 name starts with, 2 alias or code starts with, 3 every word is the start of a word, 4 contains.
+  const searchClubs = (query) => {
+    if (typeof query !== 'string') return []
+    const qk = clubKey(query)
+    if (!qk || PROVIDER_TEAM_CODE.test(qk)) return []
+    const qs = qk.replace(/ /g, '')
+    const qt = qk.split(' ')
+    const hits = []
+    for (const e of index) {
+      let s = 9
+      if (e.forms.some((f) => f.sq === qs) || e.legacy.includes(qs)) s = 0
+      else if (e.forms[0].sq.startsWith(qs)) s = 1
+      else if (e.forms.some((f) => f.sq.startsWith(qs)) || e.legacy.some((l) => l.startsWith(qs))) s = 2
+      else if (e.forms.some((f) => qt.every((t) => f.tokens.some((w) => w.startsWith(t))))) s = 3
+      else if (qs.length >= 2 && e.forms.some((f) => f.sq.includes(qs))) s = 4
+      if (s < 9) hits.push([s, e.club])
+    }
+    return hits.sort((a, b) => a[0] - b[0] || a[1].name.localeCompare(b[1].name, 'en', { sensitivity: 'base' })).map((h) => h[1])
+  }
+
   return {
     // The club record (frozen), or null when unknown, ambiguous, a provider code, or not a string.
     getClub,
+    // Every club in the manifest (frozen list of frozen records), in manifest order.
+    getAllClubs: () => all,
+    // Clubs matching a typed query (name, alias or legacy code; accents, punctuation, case and spaces ignored).
+    searchClubs,
+    // The value to SAVE when a user newly picks a club: the legacy code for the 19 existing clubs, else the canonical id.
+    // null for anything that is not a known club. Never used to rewrite a value that is already stored.
+    getClubStorageValue: (value) => {
+      const club = getClub(value)
+      return club ? club.legacy[0] || club.id : null
+    },
     // Canonical id, or null.
     getClubId: (value) => (getClub(value) || { id: null }).id,
     // Canonical display name. Unknown strings come back trimmed and unchanged (the same thing T[code][0] shows
@@ -110,6 +158,9 @@ export function createClubResolver(data) {
 const resolver = createClubResolver(manifest)
 
 export const getClub = resolver.getClub
+export const getAllClubs = resolver.getAllClubs
+export const searchClubs = resolver.searchClubs
+export const getClubStorageValue = resolver.getClubStorageValue
 export const getClubId = resolver.getClubId
 export const getClubName = resolver.getClubName
 export const getClubLogo = resolver.getClubLogo

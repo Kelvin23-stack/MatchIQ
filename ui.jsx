@@ -23,7 +23,7 @@ export const Av=({t,s=36,me})=>{if(me&&ME.avatar)return <AvatarArt a={ME.avatar}
 // The real MatchIQ logo (Logo.jsx). `s` is the height/width of its square box; the artwork keeps its own proportions and transparency.
 export const LogoMark=({s=32})=><span className="inline-block shrink-0" style={{width:s,height:s}}><LogoGlyph size={s}/></span>;
 export const Logo=({size=32})=><div className="flex items-center gap-2 font-extrabold text-xl tracking-tight"><LogoMark s={size}/><span>Match<span style={{color:'rgb(var(--brand))'}}>IQ</span></span></div>;
-export const ClubBox=({k,s=28})=>{const c=T[k]?T[k][1]:'#7A857E';return <span className="inline-grid place-items-center shrink-0 font-extrabold text-[#fff]" style={{width:s,height:s*1.12,borderRadius:s*.22,fontSize:s*.3,background:`linear-gradient(160deg,${c},${c}88)`,boxShadow:`inset 0 0 0 1px rgba(255,255,255,.25)`}}>{k}</span>};
+export const ClubBox=({k,s=28})=>{const c=T[k]?T[k][1]:'#7A857E',cl=getClub(k);return <span className="inline-grid place-items-center shrink-0 font-extrabold text-[#fff]" style={{width:s,height:s*1.12,borderRadius:s*.22,fontSize:s*.3,background:`linear-gradient(160deg,${c},${c}88)`,boxShadow:`inset 0 0 0 1px rgba(255,255,255,.25)`}}>{cl?(cl.legacy[0]||initials(cl.name)):k}</span>};
 
 export const Btn=({v='p',className='',...p})=><button {...p} className={`inline-flex items-center justify-center gap-2 rounded-xl font-bold text-sm px-5 py-3 transition active:scale-95 ${v==='p'?'bg-lime text-ink hover:brightness-110 hover:shadow-[0_8px_30px_-8px_rgba(163,255,18,.6)]':'border border-line text-white hover:border-white/25 hover:text-white'} ${className}`}/>;
 

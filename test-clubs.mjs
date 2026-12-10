@@ -94,12 +94,20 @@ test('clubs.js is dependency-free: its only import is clubs.json, and it never t
   truthy(/['"]\.\/clubs\.json['"]/.test(imports[0]), 'imports clubs.json')
   is(/\b(localStorage|sessionStorage|indexedDB|document\.|window\.|fetch\(|XMLHttpRequest|require\()/.test(src), false)
 })
-test('only the approved Step 3 integration files import clubs.js: data.js and ui.jsx (no other file may)', () => {
+test('only the approved integration files import clubs.js, each with exactly its approved bindings', () => {
+  const approved = {
+    'data.js': ['getClub', 'getClubColor'],
+    'ui.jsx': ['getClub', 'getClubColor'],
+    'Pickers.jsx': ['CLUB_GROUPS', 'getAllClubs', 'getClub', 'getClubStorageValue', 'searchClubs'],
+  }
   const importers = fs.readdirSync(here).filter((f) => /\.(js|jsx|mjs)$/.test(f) && !['clubs.js', 'test-clubs.mjs'].includes(f))
     .filter((f) => /from\s*['"]\.\/clubs(\.js)?['"]/.test(read(f))).sort()
-  is(importers, ['data.js', 'ui.jsx'])
-  // ...and each imports exactly the two approved named bindings, nothing more.
-  for (const f of importers) truthy(/import\s*\{\s*getClub\s*,\s*getClubColor\s*\}\s*from\s*['"]\.\/clubs['"]/.test(read(f)), `${f} imports exactly { getClub, getClubColor }`)
+  is(importers, Object.keys(approved).sort())
+  for (const f of importers) {
+    const m = read(f).match(/import\s*\{([^}]*)\}\s*from\s*['"]\.\/clubs['"]/)
+    truthy(m, `${f} uses a named import`)
+    is(m[1].split(',').map((x) => x.trim()).filter(Boolean).sort(), approved[f], `${f} imports exactly its approved bindings`)
+  }
 })
 
 // =====================================================================================================================
@@ -414,6 +422,144 @@ test('club records carry no provider IDs', () => {
 })
 test('clubs.json was not modified by importing clubs.js or running these tests', () => {
   is(sha(manifestPath), manifestHashBefore)
+})
+
+// =====================================================================================================================
+section('13. Club picker API: groups, list and search')
+test('CLUB_GROUPS: five country labels over the five asset folders, frozen', () => {
+  is(C.CLUB_GROUPS.map((g) => [g.id, g.label]), [['premier-league', 'England'], ['laliga', 'Spain'], ['serie-a', 'Italy'], ['bundesliga', 'Germany'], ['ligue-1', 'France']])
+  truthy(Object.isFrozen(C.CLUB_GROUPS) && C.CLUB_GROUPS.every((g) => Object.isFrozen(g)))
+})
+test('getAllClubs: all 96, unique, frozen, and every club belongs to a group (20/20/20/18/18)', () => {
+  const all = C.getAllClubs()
+  is(all.length, 96)
+  is(new Set(all.map((c) => c.id)).size, 96)
+  truthy(Object.isFrozen(all) && all.every((c) => Object.isFrozen(c)))
+  is(C.CLUB_GROUPS.map((g) => all.filter((c) => c.league === g.id).length), [20, 20, 20, 18, 18])
+  is(all.filter((c) => !C.CLUB_GROUPS.some((g) => g.id === c.league)).length, 0)
+  is(all.map((c) => c.id).sort(), clubs.map((c) => c.id).sort())
+})
+test('"1. FC Köln" displays exactly, as one precomposed string with no list-number artefact', () => {
+  is(C.getClubName('1-fc-koln'), '1. FC Köln')
+  is([...C.getClubName('1-fc-koln')].map((ch) => ch.codePointAt(0)), [0x31, 0x2e, 0x20, 0x46, 0x43, 0x20, 0x4b, 0xf6, 0x6c, 0x6e])
+  for (const c of C.getAllClubs()) {
+    is(c.name, c.name.normalize('NFC'), `NFC ${c.id}`)
+    is(c.name, c.name.trim(), `trimmed ${c.id}`)
+  }
+})
+test('the requested common-name aliases find the right club first', () => {
+  const cases = [['Roma', 'roma'], ['Lazio', 'lazio'], ['Lyon', 'olympique-lyonnais'], ['Bournemouth', 'bournemouth'], ['Brest', 'stade-brestois-29'],
+    ['Spurs', 'tottenham'], ['Man Utd', 'manchester-united'], ['man u', 'manchester-united'], ['Barca', 'fc-barcelona'], ['Barça', 'fc-barcelona'], ['Atletico', 'atletico-madrid'],
+    ['Gladbach', 'borussia-monchengladbach'], ['Mönchengladbach', 'borussia-monchengladbach'], ['Málaga', 'malaga-cf'], ['MALAGA', 'malaga-cf'], ['PSG', 'paris-saint-germain-psg'],
+    ['Nice', 'ogc-nice'], ['Leipzig', 'rb-leipzig'], ['Inter', 'inter-milan'], ['Juve', 'juventus'], ['ARS', 'arsenal'], ['ars', 'arsenal'], ['OM', 'olympique-de-marseille-om'], ['HSV', 'hamburger-sv']]
+  for (const [q, id] of cases) is((C.searchClubs(q)[0] || {}).id, id, q)
+})
+test('every spelling of 1. FC Köln (dots, accents, case, repeated or missing spaces) finds that club first', () => {
+  for (const q of ['1.FC Köln', '1. FC Köln', 'FC Koln', 'FC Köln', '1 FC Koln', '1fckoln', 'fc  koln', '  1.  FC   KÖLN  ', '1-fc-koln', 'koln', 'Köln', 'cologne', 'COLOGNE']) {
+    is((C.searchClubs(q)[0] || {}).id, '1-fc-koln', JSON.stringify(q))
+  }
+})
+test('every club is found by its display name (first), and by each alias and legacy code', () => {
+  for (const c of clubs) {
+    is((C.searchClubs(c.name)[0] || {}).id, c.id, `name ${c.name}`)
+    for (const a of c.aliases) truthy(C.searchClubs(a).some((x) => x.id === c.id), `alias ${a} -> ${c.id}`)
+    for (const l of c.legacy) is((C.searchClubs(l)[0] || {}).id, c.id, `legacy ${l}`)
+  }
+})
+test('ambiguous words return every matching club, never a single arbitrary one', () => {
+  const ids = (q) => C.searchClubs(q).map((c) => c.id)
+  truthy(['ac-milan', 'inter-milan'].every((i) => ids('milan').includes(i)))
+  is(ids('real').slice(0, 3), ['real-betis', 'real-madrid', 'real-sociedad'])
+  truthy(['paris-fc', 'paris-saint-germain-psg'].every((i) => ids('paris').includes(i)))
+  truthy(['bayern-munich'].every((i) => ids('bayern').includes(i)))
+  truthy(ids('manchester').includes('manchester-city') && ids('manchester').includes('manchester-united'))
+  truthy(ids('madrid').includes('atletico-madrid') && ids('madrid').includes('real-madrid'))
+})
+test('words inside a name are found (substring), but a single letter only matches the start of a word', () => {
+  is(C.searchClubs('ottingham')[0].id, 'nottingham-forest')
+  is(C.searchClubs('burger')[0].id, 'hamburger-sv')
+  is(C.searchClubs('rborussia').length, 0)
+  for (const c of C.searchClubs('k')) truthy([c.name, ...c.aliases].some((n) => C.clubKey(n).split(' ').some((w) => w.startsWith('k'))), `single-letter match must be a word start: ${c.id}`)
+})
+test('even if a manifest listed a provider-style alias, searching a provider code finds nothing', () => {
+  const R = C.createClubResolver({ clubs: [{ id: 'dd', name: 'DD Club', aliases: ['T123', 'Tee 9'] }] })
+  is(R.searchClubs('T123'), [])
+  is(R.searchClubs('t123'), [])
+  is(R.searchClubs('dd').map((c) => c.id), ['dd'])
+})
+test('accents and case never change the result set', () => {
+  for (const [a, b] of [['málaga', 'MALAGA'], ['Alavés', 'alaves'], ['Atlético', 'ATLETICO'], ['Bayern München', 'bayern munchen']]) is(C.searchClubs(a).map((c) => c.id), C.searchClubs(b).map((c) => c.id), a)
+})
+test('unusable queries and provider codes find nothing, and results cannot be mutated', () => {
+  for (const q of ['', '   ', null, undefined, 123, {}, [], 'T123', 't101', 'zzzzqq']) is(C.searchClubs(q), [], String(q))
+  const r = C.searchClubs('real')
+  truthy(r.every((c) => Object.isFrozen(c)))
+  r.length = 0
+  is(C.searchClubs('real').length >= 3, true)
+})
+test('searchClubs and getAllClubs work on an injected manifest, and survive a malformed one', () => {
+  const R = C.createClubResolver({ clubs: [{ id: 'aa', name: 'Alpha FC', aliases: ['Al'] }, { id: 'bb', name: 'Beta', aliases: ['Alpha Two'] }] })
+  is(R.getAllClubs().map((c) => c.id), ['aa', 'bb'])
+  is(R.searchClubs('alpha').map((c) => c.id), ['aa', 'bb'])
+  for (const bad of [undefined, null, {}, { clubs: 'x' }]) {
+    const X = C.createClubResolver(bad)
+    is(X.getAllClubs(), [])
+    is(X.searchClubs('arsenal'), [])
+    is(X.getClubStorageValue('arsenal'), null)
+  }
+})
+
+// =====================================================================================================================
+section('14. getClubStorageValue: what a NEW selection saves')
+test('the 19 legacy clubs save their legacy code, the other 77 save their canonical id, and every value resolves back', () => {
+  let legacy = 0
+  let ids = 0
+  for (const c of clubs) {
+    const expected = c.legacy[0] || c.id
+    is(C.getClubStorageValue(c.id), expected, c.id)
+    is(C.getClubId(expected), c.id, `round trip ${c.id}`)
+    c.legacy.length ? legacy++ : ids++
+  }
+  is([legacy, ids], [19, 77])
+})
+test('any lookup format maps to the same storage value; folder typos never leak into storage', () => {
+  for (const v of ['arsenal', 'ars', 'ARS', 'Arsenal FC', ' Arsenal ']) is(C.getClubStorageValue(v), 'ARS', v)
+  is(C.getClubStorageValue('Roma'), 'roma')
+  is(C.getClubStorageValue('hambuger-sv'), 'hamburger-sv')
+  is(C.getClubStorageValue('Hamburger SV'), 'hamburger-sv')
+  is(C.getClubStorageValue('bayern-leverkusen'), 'LEV')
+  is(C.getClubStorageValue('sunderland'), 'sunderland')
+})
+test('unknown clubs, ambiguous words, provider codes and non-strings give null', () => {
+  for (const v of ['Wolves', 'Milan', 'Paris', 'T1', 'T123', '', '   ', null, undefined, 42, {}]) is(C.getClubStorageValue(v), null, String(v))
+})
+
+// =====================================================================================================================
+section('15. Pickers.jsx guarantees (static checks; behaviour is covered by the browser click-through)')
+test('CLUBS_LIST, LeaguePicker and CountryPicker are unchanged; ClubPicker keeps its props', () => {
+  const p = read('Pickers.jsx')
+  truthy(p.includes("export const CLUBS_LIST=['ARS','CHE','LIV','MUN','MCI','TOT','RMA','BAR','BAY','PSG','JUV','MIL'];"))
+  truthy(p.includes('export function ClubPicker({value,onChange}){'))
+  truthy(p.includes('export function LeaguePicker({value,onChange}){') && p.includes('export function CountryPicker({value,onChange}){'))
+})
+test('legacy-safe selection logic: compare by canonical club, never write on re-select, save only via getClubStorageValue', () => {
+  const p = read('Pickers.jsx')
+  truthy(p.includes('const pick=c=>{if(sel&&sel.id===c.id)return;const v=getClubStorageValue(c.id);if(v)onChange(v)};'), 'pick() guard')
+  is((p.match(/onChange\(/g) || []).length >= 1, true)
+  const body = p.slice(p.indexOf('export function ClubPicker'), p.indexOf('export function LeaguePicker'))
+  is((body.match(/onChange\(/g) || []).length, 1, 'ClubPicker calls onChange in exactly one place')
+  truthy(!/useEffect/.test(body), 'no effect can write on mount')
+  truthy(body.includes('const on=!!sel&&sel.id===c.id;'), 'selected tile is decided by canonical club, so ARS / ars / arsenal all highlight Arsenal')
+  truthy(!body.includes('value===c'), 'no raw string comparison of the stored value')
+})
+test('Popular is the default view, All is paginated, and logos are lazy-loaded originals', () => {
+  const p = read('Pickers.jsx')
+  truthy(p.includes("?'popular':sel.league"), 'default chip is popular unless the saved club lives elsewhere')
+  const page = Number((p.match(/const PAGE=(\d+);/) || [])[1])
+  truthy(page > 0 && page < 96, `page size ${page} is smaller than the full list`)
+  truthy(p.includes("setChip(c.id);setQ('');setLim({k:'',n:PAGE})") && p.includes("setQ(v);setLim({k:'',n:PAGE})"), 'leaving a view (chip or search change) resets pagination to one page')
+  truthy(p.includes('<Crest k={c.id} s={40}/>'))
+  truthy(read('ui.jsx').includes('loading="lazy"'))
 })
 
 // ---- report -------------------------------------------------------------------------------------------------------
