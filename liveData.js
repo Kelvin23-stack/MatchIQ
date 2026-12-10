@@ -80,3 +80,32 @@ export function normPlayerProfile(item){if(!item||item.id==null)return null;cons
   transfers:(item.transfers||[]).map(t=>({from:t.from,to:t.to,type:t.type,season:t.season,fee:t.fee||null,date:t.transferDate}))}}
 const sRow=s=>({club:s.club,league:s.league||null,type:s.type||null,season:s.season||null,apps:num(s.gamesPlayed),minutes:num(s.minutesPlayed),goals:num(s.goals),assists:num(s.assists),yellow:num(s.yellowCards),red:num(s.redCards),cleanSheets:num(s.cleanSheets),conceded:num(s.goalsConceded),penalties:num(s.penaltiesScored)});
 export function normPlayerStats(item){if(!item)return null;return{perCompetition:(item.perCompetition||[]).map(sRow),perClub:(item.perClub||[]).map(sRow)}}
+
+// ---- head-to-head and recent form ---------------------------------------------------------------------------------------------
+// /head-2-head and /last-five-games return an array of match objects shaped like /matches items, so normFixture is reused.
+// A match only counts when it is finished AND has a readable score: a missing score is dropped, never treated as 0-0.
+// Results are worked out per TEAM ID (never per home/away slot), because the same two clubs swap venues from one meeting to the next.
+const asList=r=>Array.isArray(r)?r:r&&Array.isArray(r.data)?r.data:[];
+const same=(a,b)=>a!=null&&b!=null&&Number(a)===Number(b);
+const byNewest=(x,y)=>(y.timestamp||0)-(x.timestamp||0);
+function finishedMatches(raw){const seen=new Set();
+ return asList(raw).map(normFixture).filter(m=>m&&m.status.kind==='finished'&&m.goals.home!=null&&m.goals.away!=null&&m.home.id!=null&&m.away.id!=null&&!seen.has(m.id)&&seen.add(m.id))}
+// -> {meetings:[match] newest first (max 10), summary:{played,homeWins,awayWins,draws,homeGoals,awayGoals}, received, excluded}
+// homeId / awayId are the two teams of the fixture being viewed. Draws are decided on the score the provider calls `current`
+// (up to and including extra time, before penalties); a penalty shoot-out is shown next to the score but does not turn a draw into a win.
+export function normH2H(raw,homeId,awayId){
+ const received=asList(raw).length;
+ const meetings=finishedMatches(raw).filter(m=>(same(m.home.id,homeId)&&same(m.away.id,awayId))||(same(m.home.id,awayId)&&same(m.away.id,homeId))).sort(byNewest).slice(0,10);
+ const sum={played:meetings.length,homeWins:0,awayWins:0,draws:0,homeGoals:0,awayGoals:0};
+ meetings.forEach(m=>{const hg=same(m.home.id,homeId)?m.goals.home:m.goals.away,ag=same(m.home.id,homeId)?m.goals.away:m.goals.home;
+  sum.homeGoals+=hg;sum.awayGoals+=ag;if(hg>ag)sum.homeWins++;else if(hg<ag)sum.awayWins++;else sum.draws++});
+ return{meetings,summary:sum,received,excluded:received-meetings.length}}
+// -> {rows:[...] newest first (max 5), received, excluded}
+// Row: {id,timestamp,leagueName,leagueLogo,round,venue:'H'|'A',opponent:{id,name,logo},home,away,goals:{home,away},gf,ga,result:'W'|'D'|'L',penalties:[for,against]|null}
+// A match that does not involve `teamId` is dropped rather than guessed at.
+export function normForm(raw,teamId){
+ const received=asList(raw).length;
+ const rows=finishedMatches(raw).map(m=>{const isHome=same(m.home.id,teamId),isAway=same(m.away.id,teamId);if(!isHome&&!isAway)return null;
+  const gf=isHome?m.goals.home:m.goals.away,ga=isHome?m.goals.away:m.goals.home,pen=m.penalties?(isHome?m.penalties:[m.penalties[1],m.penalties[0]]):null;
+  return{id:m.id,timestamp:m.timestamp,leagueName:m.leagueName,leagueLogo:m.leagueLogo,round:m.round,venue:isHome?'H':'A',opponent:isHome?m.away:m.home,home:m.home,away:m.away,goals:m.goals,gf,ga,result:gf>ga?'W':gf<ga?'L':'D',penalties:pen}}).filter(Boolean).sort(byNewest).slice(0,5);
+ return{rows,received,excluded:received-rows.length}}

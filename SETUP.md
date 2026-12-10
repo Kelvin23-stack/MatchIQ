@@ -51,6 +51,8 @@ The proxy keeps every request under 10 seconds (it stops merging extra pages if 
 | players | `GET /players?name` | Player search |
 | player | `GET /players/{id}` | Profile |
 | playerStats | `GET /players/{id}/statistics` | Per-competition and per-club statistics |
+| h2h | `GET /head-2-head?teamIdOne&teamIdTwo` | Match page > H2H. Last ten meetings (not paginated). Ids are sorted server-side so A-v-B and B-v-A share one cache entry. TTL 6 h. |
+| lastFive | `GET /last-five-games?teamId` | Match page > Form. Last five finished games of one team; called once per team (home and away are independent). TTL 30 min. |
 | status | `GET /leagues?limit=1` | Plan tier and quota headers (Highlightly has no status endpoint) |
 
 Anything else returns 400. All parameters are validated server-side; league ids must be in `HIGHLIGHTLY_LEAGUES`.
@@ -85,3 +87,11 @@ The proxy and normalisers follow the Highlightly OpenAPI spec (Football API v8.2
 
 ## 10. Phase 1 scope notes
 Points, accuracy, streak, XP, badges, leaderboards, community users/posts/chats and the Landing page marketing numbers are placeholders until Phase 2. They are not football data. Predictions are stored in the browser by real match id.
+
+## 11. Match details sections
+Tabs: Overview, Statistics, Lineups, Timeline, H2H, Form, Standings (`lmatch/{id}/{tab}`, ids `overview|stats|lineups|timeline|h2h|form|standings`). Code: `LiveMatchPage.jsx` (page, Overview, Timeline, Statistics) and `MatchSections.jsx` (tab bar, H2H, Form, Standings).
+- Only the open tab requests data. Overview, Timeline and Statistics reuse the single `/matches/{id}` response. Opening H2H costs 1 request, Form 2, Standings 1 (each cached; revisiting a tab costs 0).
+- Standings use the **match's own** competition id and season, never the Match Centre filter or the Settings season override. If the match has no season, no request is made.
+- Cups and competitions without a table (provider 404/400 or empty groups) show "Standings not available", not an error.
+- Matches that are unfinished, have no readable score, or do not involve the right teams are left out of H2H and Form and are never counted as 0-0.
+- Statistics currently shows the previous team statistics and top players; the redesigned Match Statistics page is separate work.

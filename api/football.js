@@ -38,7 +38,12 @@ const ACTIONS={
  leagues:p=>({path:'/leagues/'+league(p.id),q:{},ttl:86400}),
  players:p=>({path:'/players',q:clean({name:search(p.name),limit:opt(p.limit,v=>int(v,'limit',1,100)),offset:opt(p.offset,v=>int(v,'offset',0,100000))}),ttl:1800}),
  player:p=>({path:'/players/'+int(p.id,'id'),q:{},ttl:86400}),
- playerStats:p=>({path:'/players/'+int(p.id,'id')+'/statistics',q:{},ttl:86400})
+ playerStats:p=>({path:'/players/'+int(p.id,'id')+'/statistics',q:{},ttl:86400}),
+ // Last ten meetings between two teams (not paginated). Highlightly says the order of the two ids does not matter, so they are sorted:
+ // A-vs-B and B-vs-A fixtures then share one cache entry (and one request against the quota).
+ h2h:p=>{const a=Number(int(p.teamOne,'teamOne')),b=Number(int(p.teamTwo,'teamTwo'));if(a===b)throw new Bad('teamOne and teamTwo must be different teams');const[x,y]=a<b?[a,b]:[b,a];return{path:'/head-2-head',q:{teamIdOne:String(x),teamIdTwo:String(y)},ttl:21600}},
+ // Last five FINISHED games of one team (not paginated). Called once per team, so home and away form are fetched independently.
+ lastFive:p=>({path:'/last-five-games',q:{teamId:int(p.team,'team')},ttl:1800})
 };
 
 function send(res,status,body,ttl){

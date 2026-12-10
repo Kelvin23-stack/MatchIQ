@@ -11,8 +11,10 @@ import {FavStar} from './LiveMatches'
 import {marketLines} from './data'
 import {Crumbs,Empty} from './PlayerBits'
 import {LineupView,LineupPending} from './Pitch'
+import {MatchTabBar,H2HSection,FormSection,StandingsSection} from './MatchSections'
 
-const TABS=[['overview','Overview'],['lineups','Lineups'],['stats','Player Stats']];
+// Order of the match sections. `stats` keeps its old id so existing links still work (it now holds team statistics and the top players).
+const TABS=[['overview','Overview'],['stats','Statistics'],['lineups','Lineups'],['timeline','Timeline'],['h2h','H2H'],['form','Form'],['standings','Standings']];
 const fmtV=v=>v==null?'–':Number.isInteger(v)?v:Math.round(v*100)/100;
 // The spec types top-player statistic values loosely (its own example is a number). Anything that is not a number or string shows as a dash instead of crashing.
 const sv=v=>typeof v==='number'?fmtV(v):typeof v==='string'&&v?v:'–';
@@ -28,14 +30,32 @@ function Header({fx}){const {openPick,store}=useContext(Ctx);const st=fx.status,
 
 function EventIcon({e}){return /Goal|^Penalty$/.test(e.type)&&!/Cancelled/.test(e.type)&&!/^VAR/.test(e.type)?<I n="ball" s={13}/>:e.type==='Yellow Card'?<span className="w-2.5 h-3.5 rounded-sm bg-yellow-400"/>:e.type==='Red Card'?<span className="w-2.5 h-3.5 rounded-sm bg-red-500"/>:e.type==='Substitution'?<I n="arrow" s={12}/>:e.type==='Missed Penalty'?<I n="x" s={12}/>:<I n="info" s={12}/>}
 const evText=e=>e.type==='Substitution'?`Substitution: ${[e.player,e.substituted].filter(Boolean).join(' / ')||'details not provided'}`:`${e.type}${e.player?': '+e.player:''}${e.assist&&/Goal|Penalty/.test(e.type)?` (assist: ${e.assist})`:''}`;
-// Events and team statistics are part of the single /matches/{id} response, so this tab costs no extra requests.
-export function Overview({fx,raw,kind}){
- const on=kind!=='upcoming'&&kind!=='off';
- const events=normEvents(raw&&raw.events),rows=normTeamStats(raw&&raw.statistics,fx);
- if(!on)return <Empty icon="clock" title={kind==='off'?`Match ${fx.status.long.toLowerCase()}`:'Match events and statistics will appear once the game begins.'} body="Nothing is shown before kickoff, and nothing is estimated."/>;
+const notStarted=(fx,kind)=>kind==='off'?<Empty icon="clock" title={`Match ${fx.status.long.toLowerCase()}`} body="Nothing is shown before kickoff, and nothing is estimated."/>:<Empty icon="clock" title="Match events and statistics will appear once the game begins." body="Nothing is shown before kickoff, and nothing is estimated."/>;
+const isGoal=e=>/Goal|^Penalty$/.test(e.type)&&!/Cancelled/.test(e.type)&&!/^VAR/.test(e.type);   // same rule EventIcon uses for the ball icon
+
+// Overview: facts already in the single /matches/{id} response (no extra request), plus shortcuts to the sections that load their own data.
+const SHORTCUTS=[['h2h','Head-to-head','Previous meetings between the two teams'],['form','Recent form','Last five completed matches for each team'],['standings','Standings','Where both teams sit in the table']];
+export function Overview({fx,raw,kind,go}){
+ const on=kind!=='upcoming'&&kind!=='off',goals=on?normEvents(raw&&raw.events).filter(isGoal):[];
+ const info=[['Competition',[fx.leagueName,fx.round].filter(Boolean).join(' · ')],['Season',fx.season],['Status',fx.status.long||fx.status.short],['Kick-off',fx.timestamp?fmtTime(fx.timestamp)+(tzName()?` (${tzName()})`:''):''],['Venue',[fx.venue,fx.city].filter(Boolean).join(', ')],['Referee',fx.referee]].filter(([,v])=>v!=null&&v!=='');
  return <div className="grid lg:grid-cols-2 gap-4">
-  <div className="rounded-2xl border border-line bg-card p-5"><p className="font-bold mb-4">Match events</p>{events.length?<div className="space-y-4 border-l border-line ml-3">{[...events].reverse().map((e,i)=><div key={i} className="relative pl-6"><span className="absolute -left-[13px] top-0 w-6 h-6 rounded-full bg-bg2 border border-line grid place-items-center"><EventIcon e={e}/></span><p className="text-xs text-mute">{e.minute!=null?`${e.minute}${e.extra?'+'+e.extra:''}'`:''} · {e.teamName}</p><p className="text-sm font-semibold">{evText(e)}</p></div>)}</div>:<p className="text-sm text-mute">The provider has no events for this match yet.</p>}</div>
-  <div className="rounded-2xl border border-line bg-card p-5"><p className="font-bold mb-4">Team statistics</p>{rows?<div className="space-y-4"><div className="flex justify-between text-xs font-bold"><span>{fx.home.name}</span><span>{fx.away.name}</span></div>{rows.map(r=>{const h=r.h??0,a=r.a??0,t=h+a||1;return <div key={r.label}><div className="flex justify-between text-sm tabular-nums"><b>{fmtV(r.h)}</b><span className="text-xs text-mute">{r.label}</span><b>{fmtV(r.a)}</b></div><div className="flex h-2 gap-1 mt-1.5"><div className="rounded-l-full bg-bg2 flex justify-end overflow-hidden" style={{width:h/t*100+'%'}}><div className="h-full w-full" style={{background:'#34D399'}}/></div><div className="rounded-r-full bg-bg2 overflow-hidden" style={{width:a/t*100+'%'}}><div className="h-full w-full" style={{background:'#5AA9FF'}}/></div></div></div>})}<p className="text-[11px] text-mute">Values are shown exactly as the provider returns them.</p></div>:<p className="text-sm text-mute">The provider has not returned team statistics for this match.</p>}</div></div>}
+  <div className="rounded-2xl border border-line bg-card p-5"><p className="font-bold mb-4">Match information</p>{info.length?<dl className="divide-y divide-line">{info.map(([k,v])=><div key={k} className="flex justify-between gap-4 py-2.5 text-sm"><dt className="text-mute shrink-0">{k}</dt><dd className="font-semibold text-right min-w-0">{v}</dd></div>)}</dl>:<p className="text-sm text-mute">The provider has not returned match information.</p>}</div>
+  <div className="space-y-4">
+   {goals.length>0&&<div className="rounded-2xl border border-line bg-card p-5"><p className="font-bold mb-4">Goals</p><div className="space-y-3">{goals.map((e,i)=><div key={i} className="flex items-start gap-3"><span className="w-6 h-6 rounded-full bg-bg2 border border-line grid place-items-center shrink-0"><I n="ball" s={13}/></span><div className="min-w-0"><p className="text-sm font-semibold">{evText(e)}</p><p className="text-xs text-mute">{e.minute!=null?`${e.minute}${e.extra?'+'+e.extra:''}'`:''} · {e.teamName}</p></div></div>)}</div></div>}
+   {go&&<div className="rounded-2xl border border-line bg-card p-5"><p className="font-bold mb-4">Match analysis</p><div className="space-y-2">{SHORTCUTS.map(([k,l,d])=><button key={k} onClick={()=>go(k)} className="w-full flex items-center justify-between gap-3 rounded-xl border border-line bg-bg2/50 px-4 py-3 text-left hover:border-white/25 transition"><span className="min-w-0"><span className="block text-sm font-semibold">{l}</span><span className="block text-xs text-mute">{d}</span></span><I n="right" s={16} c="text-mute shrink-0"/></button>)}</div></div>}
+  </div></div>}
+
+// Timeline: the match events (they come with /matches/{id}, so this tab costs no extra request). Same list as before, now on its own tab.
+export function Timeline({fx,raw,kind}){
+ const on=kind!=='upcoming'&&kind!=='off';
+ const events=normEvents(raw&&raw.events);
+ if(!on)return notStarted(fx,kind);
+ return <div className="rounded-2xl border border-line bg-card p-5"><p className="font-bold mb-4">Match events</p>{events.length?<div className="space-y-4 border-l border-line ml-3">{[...events].reverse().map((e,i)=><div key={i} className="relative pl-6"><span className="absolute -left-[13px] top-0 w-6 h-6 rounded-full bg-bg2 border border-line grid place-items-center"><EventIcon e={e}/></span><p className="text-xs text-mute">{e.minute!=null?`${e.minute}${e.extra?'+'+e.extra:''}'`:''} · {e.teamName}</p><p className="text-sm font-semibold">{evText(e)}</p></div>)}</div>:<p className="text-sm text-mute">The provider has no events for this match yet.</p>}</div>}
+
+// Team statistics (also part of /matches/{id}). Shown exactly as before; the redesigned Match Statistics page replaces this later.
+function TeamStats({fx,raw}){
+ const rows=normTeamStats(raw&&raw.statistics,fx);
+ return <div className="rounded-2xl border border-line bg-card p-5"><p className="font-bold mb-4">Team statistics</p>{rows?<div className="space-y-4"><div className="flex justify-between text-xs font-bold"><span>{fx.home.name}</span><span>{fx.away.name}</span></div>{rows.map(r=>{const h=r.h??0,a=r.a??0,t=h+a||1;return <div key={r.label}><div className="flex justify-between text-sm tabular-nums"><b>{fmtV(r.h)}</b><span className="text-xs text-mute">{r.label}</span><b>{fmtV(r.a)}</b></div><div className="flex h-2 gap-1 mt-1.5"><div className="rounded-l-full bg-bg2 flex justify-end overflow-hidden" style={{width:h/t*100+'%'}}><div className="h-full w-full" style={{background:'#34D399'}}/></div><div className="rounded-r-full bg-bg2 overflow-hidden" style={{width:a/t*100+'%'}}><div className="h-full w-full" style={{background:'#5AA9FF'}}/></div></div></div>})}<p className="text-[11px] text-mute">Values are shown exactly as the provider returns them.</p></div>:<p className="text-sm text-mute">The provider has not returned team statistics for this match.</p>}</div>}
 
 function Lineups({fx,fin,kind}){
  const r=useApi('lineups',{fixture:fx.id,final:fin},{ttl:kind==='upcoming'?300000:3600000});
@@ -58,6 +78,11 @@ export function Stats({fx,raw,kind}){
  return <div className="grid md:grid-cols-2 gap-4">{['H','A'].map(side=>{const rows=top.filter(p=>p.team===side);return <div key={side} className="rounded-2xl border border-line bg-card p-5"><p className="font-bold mb-4">{side==='H'?fx.home.name:fx.away.name} · top players</p>{rows.length?<div className="divide-y divide-line">{rows.map((p,i)=><div key={i} className="py-3"><p className="font-semibold text-sm">{p.name}{p.position&&<span className="text-[11px] text-mute font-normal"> · {p.position}</span>}</p><div className="flex flex-wrap gap-1.5 mt-2">{p.stats.length?p.stats.map((s,k)=><span key={k} className="text-[11px] rounded-full border border-line bg-bg2 px-2.5 py-1"><span className="text-mute">{s.name}</span> <b className="tabular-nums">{sv(s.value)}</b></span>):<span className="text-[11px] text-mute">No statistics provided</span>}</div></div>)}</div>:<p className="text-sm text-mute">Not provided for this team.</p>}</div>})}
   <p className="text-[11px] text-mute md:col-span-2">Only values returned by the provider are shown. Highlightly does not publish per-match ratings or a full player table.</p></div>}
 
+// Statistics tab: the existing team statistics and top players, unchanged. The new Match Statistics design is a separate piece of work.
+export function StatsTab({fx,raw,kind}){
+ if(kind==='upcoming'||kind==='off')return notStarted(fx,kind);
+ return <div className="space-y-4"><TeamStats fx={fx} raw={raw}/><Stats fx={fx} raw={raw} kind={kind}/></div>}
+
 export function LiveMatchPage({id,tab='overview'}){
  const {nav}=useContext(Ctx);const valid=/^\d+$/.test(String(id||''));
  const r=useApi('fixture',{id},{enabled:valid,ttl:60000});
@@ -68,6 +93,6 @@ export function LiveMatchPage({id,tab='overview'}){
   <Crumbs items={[{l:'Matches',go:'matches'},{l:fx?fx.leagueName||'Competition':'Match',go:'matches'},{l:'Match Details',go:`lmatch/${id}/overview`},{l:TABS.find(x=>x[0]===t)[1]}]}/>
   {r.loading&&!r.data?<Skeleton n={2} h="h-40"/>:r.error&&!r.data?<ErrorBox e={r.error} retry={r.reload}/>:!fx?<Empty icon="alert" title="Match not found" body="The provider returned no match for this id."><Btn onClick={()=>nav('matches')}>Back to Matches</Btn></Empty>:<>
    <Header fx={fx}/>
-   <div role="tablist" aria-label="Match sections" className="flex gap-1 overflow-x-auto no-scrollbar border-b border-line mt-6 mb-6">{TABS.map(([k,l])=><button key={k} role="tab" aria-selected={t===k} onClick={()=>nav(`lmatch/${id}/${k}`)} className={`whitespace-nowrap px-4 py-3 text-sm font-semibold border-b-2 -mb-px transition ${t===k?'border-lime text-white':'border-transparent text-mute hover:text-white'}`}>{l}</button>)}</div>
-   <div key={t} className="slide">{t==='overview'&&<Overview fx={fx} raw={raw} kind={kind}/>}{t==='lineups'&&<Lineups fx={fx} fin={fin} kind={kind}/>}{t==='stats'&&<Stats fx={fx} raw={raw} kind={kind}/>}</div></>}
+   <MatchTabBar tabs={TABS} value={t} onChange={k=>nav(`lmatch/${id}/${k}`)}/>
+   <div key={t} id="mpanel" role="tabpanel" aria-labelledby={`mtab-${t}`} className="slide">{t==='overview'&&<Overview fx={fx} raw={raw} kind={kind} go={k=>nav(`lmatch/${id}/${k}`)}/>}{t==='stats'&&<StatsTab fx={fx} raw={raw} kind={kind}/>}{t==='lineups'&&<Lineups fx={fx} fin={fin} kind={kind}/>}{t==='timeline'&&<Timeline fx={fx} raw={raw} kind={kind}/>}{t==='h2h'&&<H2HSection fx={fx}/>}{t==='form'&&<FormSection fx={fx}/>}{t==='standings'&&<StandingsSection fx={fx}/>}</div></>}
   <p className="text-[11px] text-mute mt-6">Data: {PROVIDER}{r.updatedAt?`, fetched ${new Date(r.updatedAt).toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'})}`:''}. Cached responses are not real-time.</p></div>}
