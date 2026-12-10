@@ -39,36 +39,71 @@ export function MatchTabBar({tabs,value,onChange}){
   <span aria-hidden="true" className={fade+'right-0 bg-gradient-to-l '+(edge.r?'opacity-100':'opacity-0')}/></div>}
 
 // ---- H2H ----------------------------------------------------------------------------------------------------------------------------------
+// Layout: competition band, team names, form rings with the head-to-head tally between them, mirrored "Last 5 Matches", then previous meetings.
+// The last-five requests use the same cache keys as the Form tab, so visiting both costs nothing extra.
+const pctOf=f=>f&&f.rows.length?Math.round(f.rows.reduce((t,x)=>t+(x.result==='W'?3:x.result==='D'?1:0),0)/(3*f.rows.length)*100):null;   // points won / points available
+function Ring({pct}){
+ const r=34,c=2*Math.PI*r,col=pct==null?'#7A857E':pct>=60?'#A3FF12':pct>=30?'#F5C451':'#FF5A5F';
+ return <div className="relative w-24 h-24 shrink-0" role="img" aria-label={pct==null?'Form unavailable':`Form ${pct} percent`}>
+  <svg viewBox="0 0 80 80" className="w-full h-full -rotate-90" aria-hidden="true"><circle cx="40" cy="40" r={r} fill="none" strokeWidth="5" stroke="currentColor" className="text-line"/>{pct>0&&<circle cx="40" cy="40" r={r} fill="none" stroke={col} strokeWidth="5" strokeLinecap="round" strokeDasharray={`${c*pct/100} ${c}`}/>}</svg>
+  <div className="absolute inset-0 grid place-items-center text-center"><div><p className="text-xl font-extrabold leading-none tabular-nums" style={{color:col}}>{pct==null?'–':pct+'%'}</p><p className="text-[10px] tracking-widest text-mute mt-1">FORM</p></div></div></div>}
+const Band=({children,lime})=><div className={`text-center text-[11px] sm:text-xs font-bold uppercase tracking-wider py-1.5 px-3 rounded-lg ${lime?'bg-lime text-ink':'bg-bg2 text-mute'}`}>{children}</div>;
+function Last5Side({team,r,ok,right}){
+ const f=useMemo(()=>r.data?normForm(r.data,team.id):null,[r.data,team.id]);
+ let body;
+ if(!ok)body=<p className="text-xs text-mute">Team id unavailable.</p>;
+ else if(r.loading&&!r.data)body=<p className="text-xs text-mute">Loading…</p>;
+ else if(r.error&&!r.data)body=<p className="text-xs text-mute">{isSoft(r.error)?'No completed matches.':'Could not load. '}{!isSoft(r.error)&&<button onClick={r.reload} className="text-sky font-semibold hover:underline">Retry</button>}</p>;
+ else if(!f||!f.rows.length)body=<p className="text-xs text-mute">No completed matches.</p>;
+ else body=<div className="space-y-2">{f.rows.map(x=><div key={x.id} className={`flex items-center gap-2 h-9 min-w-0 ${right?'flex-row-reverse text-right':''}`}>
+   <span title={WORD[x.result]} className={`w-7 h-7 shrink-0 rounded-md grid place-items-center font-extrabold text-xs ${CHIP[x.result]}`}>{x.result}</span>
+   <span className="text-[11px] text-mute w-3 text-center shrink-0" title={x.venue==='H'?'Home':'Away'}>{x.venue==='H'?'H':'@'}</span>
+   <span className="flex-1 min-w-0 text-sm font-semibold truncate" title={`${x.opponent.name} · ${fmtDate(x.timestamp)} · ${x.leagueName||''}`}>{x.opponent.name}</span>
+   <span className="text-sm tabular-nums shrink-0">{x.gf}:{x.ga}</span></div>)}</div>;
+ return <div className="min-w-0">{body}</div>}
+
 export function H2HSection({fx}){
  const ok=validId(fx.home.id)&&validId(fx.away.id)&&String(fx.home.id)!==String(fx.away.id);
  // Highlightly ignores the order of the two ids; sorting them makes A-vs-B and B-vs-A share one cache entry.
  const [a,b]=ok?[Number(fx.home.id),Number(fx.away.id)].sort((x,y)=>x-y):[];
  const r=useApi('h2h',{teamOne:a,teamTwo:b},{enabled:ok,ttl:21600000});
+ const hOk=validId(fx.home.id),aOk=validId(fx.away.id);
+ const rh=useApi('lastFive',{team:fx.home.id},{enabled:hOk,ttl:1800000}),ra=useApi('lastFive',{team:fx.away.id},{enabled:aOk,ttl:1800000});
  const d=useMemo(()=>r.data?normH2H(r.data,fx.home.id,fx.away.id):null,[r.data,fx.home.id,fx.away.id]);
- if(!ok)return <Empty icon="info" title="Head-to-head unavailable" body="The provider did not return valid team ids for this match."/>;
- if(r.loading&&!r.data)return <Skeleton label="Loading head-to-head…"/>;
- if(r.error&&!r.data)return isSoft(r.error)?<Empty icon="clock" title="No head-to-head history" body="The provider has no previous meetings for these two teams."/>:<ErrorBox e={r.error} retry={r.reload}/>;
- if(!d||!d.meetings.length)return <><DataBanner s={r}/><Empty icon="clock" title="No completed meetings found" body={d&&d.received?'The provider returned matches, but none were completed meetings between these two teams with a readable score.':'The provider has no previous meetings for these two teams.'}/></>;
- const S=d.summary,n=S.played;
- const pl=(v,w)=>v===1?w:w+'s',cols=[[fx.home,S.homeWins,pl(S.homeWins,'win'),C.win],[null,S.draws,pl(S.draws,'draw'),C.draw],[fx.away,S.awayWins,pl(S.awayWins,'win'),C.away]];
+ const fh=useMemo(()=>rh.data?normForm(rh.data,fx.home.id):null,[rh.data,fx.home.id]),fa=useMemo(()=>ra.data?normForm(ra.data,fx.away.id):null,[ra.data,fx.away.id]);
+ const S=d&&d.meetings.length?d.summary:null,n=S?S.played:0,pl=(v,w)=>v===1?w:w+'s';
+ let notice=null;
+ if(!ok)notice=<Empty icon="info" title="Head-to-head unavailable" body="The provider did not return valid team ids for this match."/>;
+ else if(r.loading&&!r.data)notice=<Skeleton label="Loading head-to-head…"/>;
+ else if(r.error&&!r.data)notice=isSoft(r.error)?<Empty icon="clock" title="No head-to-head history" body="The provider has no previous meetings for these two teams."/>:<ErrorBox e={r.error} retry={r.reload}/>;
+ else if(!S)notice=<Empty icon="clock" title="No completed meetings found" body={d&&d.received?'The provider returned matches, but none were completed meetings between these two teams with a readable score.':'The provider has no previous meetings for these two teams.'}/>;
+ const banner=merge(r,rh,ra);
+ const mid=[[S&&S.homeWins,C.win,S&&pl(S.homeWins,'win')],[S&&S.draws,C.draw,S&&pl(S.draws,'draw')],[S&&S.awayWins,C.away,S&&pl(S.awayWins,'win')]];
  return <div>
-  <DataBanner s={r}/>
-  <div className="rounded-2xl border border-line bg-card p-5">
-   <div className="flex flex-wrap items-center justify-between gap-2 mb-5"><p className="font-bold">Head-to-head</p><span className="text-xs text-mute">{n>=10?'Last 10 meetings (the most the provider returns)':`${n} meeting${n===1?'':'s'} available`}</span></div>
-   <div className="grid grid-cols-3 gap-2 text-center">{cols.map(([t,v,l,c],i)=><div key={i} className="min-w-0 flex flex-col items-center gap-1.5">
-    {t?<TeamLogo t={t} s={40}/>:<span className="w-10 h-10 rounded-full border border-line bg-bg2 grid place-items-center text-mute font-extrabold">=</span>}
-    <p className="text-xs font-semibold text-mute truncate max-w-full">{t?t.name:'Level'}</p>
-    <p className="text-3xl font-extrabold tabular-nums" style={{color:c}}>{v}</p><p className="text-[11px] text-mute -mt-1">{l}</p></div>)}</div>
-   <div role="img" aria-label={`${fx.home.name} ${S.homeWins} wins, ${S.draws} draws, ${fx.away.name} ${S.awayWins} wins`} className="flex h-2 gap-1 rounded-full overflow-hidden mt-5">{[[S.homeWins,C.win],[S.draws,C.draw],[S.awayWins,C.away]].map(([v,c],i)=>v>0&&<div key={i} style={{width:v/n*100+'%',background:c}}/>)}</div>
-   <div className="mt-5 pt-4 border-t border-line grid grid-cols-[1fr_auto_1fr] items-center text-center"><b className="text-2xl tabular-nums">{S.homeGoals}</b><span className="text-xs text-mute px-3">Goals scored in these {n} meeting{n===1?'':'s'}</span><b className="text-2xl tabular-nums">{S.awayGoals}</b></div>
-   {d.excluded>0&&<p className="text-[11px] text-mute mt-4">{d.excluded} match{d.excluded===1?'':'es'} returned by the provider {d.excluded===1?'was':'were'} left out (not completed, no readable score, or not between these two teams). Nothing is counted as 0–0.</p>}</div>
-  <div className="rounded-2xl border border-line bg-card divide-y divide-line mt-4">{d.meetings.map(m=><div key={m.id} className="px-4 py-3">
-   <div className="flex items-center justify-between gap-3 text-[11px] text-mute"><span className="flex items-center gap-1.5 min-w-0">{m.leagueLogo&&<img src={m.leagueLogo} alt="" referrerPolicy="no-referrer" loading="lazy" className="w-4 h-4 object-contain shrink-0"/>}<span className="truncate">{m.leagueName||'Competition'}{m.round?` · ${m.round}`:''}</span></span><span className="shrink-0 flex items-center gap-2">{String(m.id)===String(fx.id)&&<span className="font-bold text-sky">This match</span>}{fmtDate(m.timestamp)}</span></div>
-   <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-3 mt-2 text-sm">
-    <span className="flex items-center justify-end gap-2 min-w-0"><span className="truncate font-semibold text-right">{m.home.name}</span><TeamLogo t={m.home} s={24}/></span>
-    <span className="text-center min-w-[3.5rem]"><b className="font-extrabold tabular-nums">{m.goals.home}–{m.goals.away}</b>{m.penalties&&<span className="block text-[10px] text-mute tabular-nums">pens {m.penalties[0]}–{m.penalties[1]}</span>}</span>
-    <span className="flex items-center gap-2 min-w-0"><TeamLogo t={m.away} s={24}/><span className="truncate font-semibold">{m.away.name}</span></span></div></div>)}</div>
-  <p className="text-[11px] text-mute mt-4">Scores are the full-time result (before any penalty shoot-out, which is shown separately and counts as a draw). Wins are counted per team, whichever side hosted the match.</p></div>}
+  {banner&&<DataBanner s={banner}/>}
+  <div className="rounded-2xl border border-line bg-card p-4 sm:p-5">
+   <Band lime>{[fx.leagueName,fx.round].filter(Boolean).join(' · ')||'Head to head'}</Band>
+   <div className="flex items-center justify-between gap-3 mt-4 pb-3 border-b border-line text-sm font-bold"><span className="flex items-center gap-2 min-w-0"><TeamLogo t={fx.home} s={24}/><span className="truncate">{fx.home.name}</span></span><span className="flex items-center gap-2 min-w-0 flex-row-reverse text-right"><TeamLogo t={fx.away} s={24}/><span className="truncate">{fx.away.name}</span></span></div>
+   <div className="flex items-center justify-between gap-2 mt-5">
+    <Ring pct={pctOf(fh)}/>
+    <div className="flex-1 min-w-0 text-center"><p className="text-[10px] tracking-widest text-mute mb-2">HEAD TO HEAD</p>
+     <div className="grid grid-cols-3 gap-1">{mid.map(([v,c,l],i)=><div key={i}><p className="text-2xl font-extrabold tabular-nums leading-none" style={{color:c}}>{S?v:'–'}</p><p className="text-[10px] text-mute mt-1">{S?l:''}</p></div>)}</div>
+     {S&&<div role="img" aria-label={`${fx.home.name} ${S.homeWins} wins, ${S.draws} draws, ${fx.away.name} ${S.awayWins} wins`} className="flex h-1.5 gap-0.5 rounded-full overflow-hidden mt-3">{[[S.homeWins,C.win],[S.draws,C.draw],[S.awayWins,C.away]].map(([v,c],i)=>v>0&&<div key={i} style={{width:v/n*100+'%',background:c}}/>)}</div>}
+     {S&&<p className="text-[11px] text-mute mt-2 tabular-nums">Goals {S.homeGoals} – {S.awayGoals} · {n>=10?'last 10 meetings':`${n} meeting${n===1?'':'s'}`}</p>}</div>
+    <Ring pct={pctOf(fa)}/></div>
+   <div className="mt-6"><Band>Last 5 matches</Band>
+    <div className="grid grid-cols-2 gap-x-4 mt-3"><Last5Side team={fx.home} r={rh} ok={hOk}/><Last5Side team={fx.away} r={ra} ok={aOk} right/></div>
+    <p className="text-[10px] text-mute mt-3">Form = points won from these matches. Scores show each team's goals first; H = home, @ = away.</p></div></div>
+  <div className="mt-4">{notice?notice:<>
+   <Band>Previous meetings</Band>
+   <div className="rounded-2xl border border-line bg-card divide-y divide-line mt-3">{d.meetings.map(m=><div key={m.id} className="px-4 py-3">
+    <div className="flex items-center justify-between gap-3 text-[11px] text-mute"><span className="flex items-center gap-1.5 min-w-0">{m.leagueLogo&&<img src={m.leagueLogo} alt="" referrerPolicy="no-referrer" loading="lazy" className="w-4 h-4 object-contain shrink-0"/>}<span className="truncate">{m.leagueName||'Competition'}{m.round?` · ${m.round}`:''}</span></span><span className="shrink-0 flex items-center gap-2">{String(m.id)===String(fx.id)&&<span className="font-bold text-sky">This match</span>}{fmtDate(m.timestamp)}</span></div>
+    <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-3 mt-2 text-sm">
+     <span className="flex items-center justify-end gap-2 min-w-0"><span className="truncate font-semibold text-right">{m.home.name}</span><TeamLogo t={m.home} s={24}/></span>
+     <span className="text-center min-w-[3.5rem]"><b className="font-extrabold tabular-nums">{m.goals.home}–{m.goals.away}</b>{m.penalties&&<span className="block text-[10px] text-mute tabular-nums">pens {m.penalties[0]}–{m.penalties[1]}</span>}</span>
+     <span className="flex items-center gap-2 min-w-0"><TeamLogo t={m.away} s={24}/><span className="truncate font-semibold">{m.away.name}</span></span></div></div>)}</div>
+   {d.excluded>0&&<p className="text-[11px] text-mute mt-3">{d.excluded} returned match{d.excluded===1?'':'es'} left out (not completed, no readable score, or not between these two teams). Nothing is counted as 0–0.</p>}
+   <p className="text-[11px] text-mute mt-3">Scores are the full-time result (before any penalty shoot-out, which counts as a draw). Wins are counted per team, whichever side hosted the match.</p></>}</div></div>}
 
 // ---- Form ---------------------------------------------------------------------------------------------------------------------------------
 const CHIP={W:'bg-emerald-400 text-ink',D:'bg-yellow-400 text-ink',L:'bg-red-500 text-[#fff]'};
