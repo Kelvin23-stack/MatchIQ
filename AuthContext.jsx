@@ -5,6 +5,11 @@ import {ME,hash} from './compData'
 // MOCK AUTH: accounts live in this browser's localStorage and passwords are only run through
 // a trivial non-cryptographic hash. This is NOT real security. Replace with Supabase Auth later.
 export const AC=createContext();export const useAuth=()=>useContext(AC);
+// A signed-out visitor who opens an account-only page is sent to Log in; after signing in they continue to the page they wanted (default: the match feed).
+const RK='matchiq.returnTo';
+export const saveReturn=v=>{try{if(v&&v!=='login'&&v!=='signup')sessionStorage.setItem(RK,v)}catch(e){}};
+export const peekReturn=()=>{try{return sessionStorage.getItem(RK)}catch(e){return null}};
+export const takeReturn=()=>{try{const v=sessionStorage.getItem(RK);sessionStorage.removeItem(RK);return v}catch(e){return null}};
 const hp=s=>'m'+hash('matchiq:'+s);
 const SK='matchiq.session';
 const DEF={notif:{reminders:true,results:true,friends:true,community:true,achievements:true},privacy:{visibility:'public',history:true,requests:true,online:true}};

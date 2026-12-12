@@ -1,12 +1,12 @@
 import React,{useState,useContext} from 'react'
 import {Ctx} from './context'
-import {useAuth} from './AuthContext'
+import {useAuth,takeReturn} from './AuthContext'
 import {V,hasErrors} from './validation'
 import {I} from './Icon'
 import {Btn,LogoMark} from './ui'
 import {Field,PasswordField,Strength,Checkbox,GoogleButton} from './Fields'
 
-const Brand=()=><button onClick={()=>{location.hash='landing'}} className="flex items-center gap-2 font-extrabold text-xl tracking-tight"><LogoMark/><span>Match<span style={{color:'rgb(var(--brand))'}}>IQ</span></span></button>;
+const Brand=()=><button onClick={()=>{location.hash='matches'}} aria-label="Back to matches" className="flex items-center gap-2 font-extrabold text-xl tracking-tight"><LogoMark/><span>Match<span style={{color:'rgb(var(--brand))'}}>IQ</span></span></button>;
 function AuthShell({title,sub,children}){
  return <div className="min-h-screen lg:grid lg:grid-cols-[1.05fr_1fr]">
   <div className="hidden lg:flex relative overflow-hidden flex-col justify-between p-12 border-r border-line bg-gradient-to-br from-card via-bg2 to-bg"><div className="glow absolute inset-0 pointer-events-none"/>
@@ -38,13 +38,13 @@ export function SignUp(){
   <Checkbox checked={v.terms} onChange={c=>setV(s=>({...s,terms:c}))} error={tt.show('terms')?err.terms:''}>I agree to the <span className="text-white font-semibold">Terms & Conditions</span> and <span className="text-white font-semibold">Privacy Policy</span>.</Checkbox>
   <Btn type="submit" className="w-full">Create Account</Btn></form>
   <Divider/><GoogleButton label="Sign up with Google" onClick={()=>toast('Google sign-up is a visual placeholder in this prototype.')}/>
-  <p className="text-sm text-mute text-center mt-6">Already have an account? <button onClick={()=>nav('login')} className="text-white font-bold hover:underline">Log in</button></p></AuthShell>}
+  <p className="text-sm text-mute text-center mt-6">Already have an account? <button onClick={()=>nav('login')} className="text-white font-bold hover:underline">Log in</button></p><button onClick={()=>nav('matches')} className="block mx-auto mt-3 text-sm text-mute hover:text-white">Continue without an account</button></AuthShell>}
 
 export function Login(){
  const {toast,nav}=useContext(Ctx);const {login}=useAuth();const tt=useTouched();
  const [v,setV]=useState({id:'',pw:'',remember:true}),[srv,setSrv]=useState('');
  const err={id:v.id.trim()?'':'Enter your email or username',pw:v.pw?'':'Enter your password'};
- const go=ev=>{ev.preventDefault();tt.submit();if(hasErrors(err))return;const r=login(v.id,v.pw,v.remember);if(r.error){setSrv(r.error);return}toast('Welcome back!');nav('overview')};
+ const go=ev=>{ev.preventDefault();tt.submit();if(hasErrors(err))return;const r=login(v.id,v.pw,v.remember);if(r.error){setSrv(r.error);return}toast('Welcome back!');nav(takeReturn()||'matches')};
  return <AuthShell title="Welcome back" sub="Log in to continue your streak."><form noValidate onSubmit={go} className="space-y-4">
   {srv&&<Banner>{srv}</Banner>}
   <Field label="Email or username" icon="user" value={v.id} onChange={e=>{setV({...v,id:e.target.value});setSrv('')}} onBlur={()=>tt.blur('id')} error={tt.show('id')?err.id:''} placeholder="you@example.com" autoComplete="username"/>
@@ -52,7 +52,7 @@ export function Login(){
   <div className="flex items-center justify-between"><Checkbox checked={v.remember} onChange={c=>setV({...v,remember:c})}>Remember me</Checkbox><button type="button" onClick={()=>nav('forgot')} className="text-sm font-semibold text-sky hover:underline">Forgot password?</button></div>
   <Btn type="submit" className="w-full">Log in</Btn></form>
   <Divider/><GoogleButton label="Continue with Google" onClick={()=>toast('Google login is a visual placeholder in this prototype.')}/>
-  <p className="text-sm text-mute text-center mt-6">New to MatchIQ? <button onClick={()=>nav('signup')} className="text-white font-bold hover:underline">Create an account</button></p></AuthShell>}
+  <p className="text-sm text-mute text-center mt-6">New to MatchIQ? <button onClick={()=>nav('signup')} className="text-white font-bold hover:underline">Create an account</button></p><button onClick={()=>nav('matches')} className="block mx-auto mt-3 text-sm text-mute hover:text-white">Continue without an account</button></AuthShell>}
 
 export function Forgot(){
  const {nav}=useContext(Ctx);const [email,setEmail]=useState(''),[sent,setSent]=useState(false),[show,setShow]=useState(false);const er=V.email(email);

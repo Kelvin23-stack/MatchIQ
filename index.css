@@ -9,6 +9,8 @@ body{background:rgb(var(--bg));color:rgb(var(--fg));transition:background .25s,c
 @keyframes up{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
 @keyframes flt{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
 @keyframes pop{from{opacity:0;transform:scale(.95)}to{opacity:1;transform:none}}
+@keyframes drawer{from{transform:translateX(-100%)}to{transform:none}}
+.drawer{animation:drawer .26s cubic-bezier(.2,.8,.2,1) both}
 @keyframes slide{from{opacity:0;transform:translateX(30px)}to{opacity:1;transform:none}}
 .up{animation:up .5s ease both}.flt{animation:flt 6s ease-in-out infinite}.pop{animation:pop .25s ease both}.slide{animation:slide .3s ease both}
 .glow{background:radial-gradient(60% 60% at 50% 0%,rgba(163,255,18,.06),transparent 70%)}

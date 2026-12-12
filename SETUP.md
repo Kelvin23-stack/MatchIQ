@@ -95,3 +95,12 @@ Tabs: Overview, Statistics, Lineups, Timeline, H2H, Form, Standings (`lmatch/{id
 - Cups and competitions without a table (provider 404/400 or empty groups) show "Standings not available", not an error.
 - Matches that are unfinished, have no readable score, or do not involve the right teams are left out of H2H and Form and are never counted as 0-0.
 - Statistics currently shows the previous team statistics and top players; the redesigned Match Statistics page is separate work.
+
+## 12. Home screen and access
+- Opening the site goes straight to the match feed (`#matches`). `Landing.jsx` is kept at `#landing` but nothing links to it any more.
+- Open to everyone without an account: `matches`, `lmatch/*`, `players`, `lplayer/*`, `overview`. Everything else (predictions, competition, community, messages, profile, settings) sends a guest to Log in, then returns them to the page they wanted (`matchiq.returnTo` in sessionStorage).
+- Predicting needs an account (`openPick` in `App.jsx`). Favourites are stored in the browser, so they work without one.
+- New accounts still go through onboarding; returning users skip it and keep their saved clubs and favourites.
+- The feed defaults to **All** enabled competitions (remembered as `matchiq.feedAll`). Each competition costs one request per day shown; choose a single competition in the chips to save requests.
+- Header search covers today's fixtures in every enabled competition (same cached requests as the feed), favourites and competition names. Players link to the existing Player Intelligence search.
+

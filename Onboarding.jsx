@@ -1,7 +1,7 @@
 import React,{useState,useContext} from 'react'
 import {motion} from 'framer-motion'
 import {Ctx} from './context'
-import {useAuth} from './AuthContext'
+import {useAuth,takeReturn} from './AuthContext'
 import {useStored} from './hooks'
 import {V} from './validation'
 import {I} from './Icon'
@@ -25,7 +25,7 @@ export function Onboarding(){
   if(s===1)save({club:d.club});if(s===2)save({leagues:d.leagues});if(s===3)save({country:d.cc});if(s===4)save({interests:d.interests});
   if(s===5){const e=V.username(d.username)||(taken(d.username,user.id)?'That username is taken':'');if(e){setUErr(e);return}update({username:d.username,profile:{bio:d.bio.trim(),avatar:d.avatar}})}
   setStep(s+1)};
- const finish=()=>{update({onboarded:true});try{localStorage.removeItem('matchiq.onboardStep')}catch(e){}toast('Welcome to MatchIQ!');nav('overview')};
+ const finish=()=>{update({onboarded:true});try{localStorage.removeItem('matchiq.onboardStep')}catch(e){}toast('Welcome to MatchIQ!');nav(takeReturn()||'matches')};
  const canNext=s===1?!!d.club:s===3?!!d.cc:true,skippable=[1,2,3,4].includes(s);
  const first=user.name.split(' ')[0];
  return <div className="min-h-screen flex flex-col relative overflow-hidden"><div className="glow absolute inset-0 pointer-events-none"/>

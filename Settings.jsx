@@ -39,8 +39,8 @@ export function Settings(){
  const err={cur:pw.cur?'':'Enter your current password',next:V.password(pw.next),conf:V.confirm(pw.conf,pw.next)};
  const savePw=e=>{e.preventDefault();setSub(true);if(hasErrors(err))return;const r=changePassword(pw.cur,pw.next);if(r.error){setSrv(r.error);return}setPw({cur:'',next:'',conf:''});setSub(false);setSrv('');toast('Password updated')};
  const go=id=>document.getElementById('s-'+id)?.scrollIntoView({behavior:'smooth'});
- const doLogout=()=>{logout();nav('landing');toast('You have been logged out')};
- const doDelete=()=>{deleteAccount();nav('landing');toast('Your demo account was deleted')};
+ const doLogout=()=>{logout();nav('matches');toast('You have been logged out')};
+ const doDelete=()=>{deleteAccount();nav('matches');toast('Your demo account was deleted')};
  const setN=k=>v=>update({settings:{notif:{[k]:v}}}),setP=k=>v=>update({settings:{privacy:{[k]:v}}});
  return <div className="max-w-3xl space-y-10">
   <div><h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight">Settings</h1><p className="text-mute text-sm mt-1">Changes save automatically in this browser.</p></div>
