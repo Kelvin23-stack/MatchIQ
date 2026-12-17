@@ -10,7 +10,7 @@ import {board,flag,ini} from './compData'
 import {SEED_POSTS,userOf} from './socialData'
 import {I} from './Icon'
 import {Crest,Av,Logo,Btn,Count} from './ui'
-import {LeagueBadge} from './MatchCard'
+import {LeagueBadge,LeagueLabel} from './MatchCard'
 import {BadgeIcon} from './Badges'
 import night from './stadium-night.jpg'
 import crowd from './stadium-crowd.jpg'
@@ -43,7 +43,7 @@ function Hero({start,go}){
     <p className="text-[11px] text-white/40 mt-3">Demonstration statistics.</p></div>
    <div className="relative lg:h-[500px]">
     <div className="relative lg:absolute lg:left-2 lg:right-6 lg:top-14 rounded-3xl border border-white/10 bg-card/85 backdrop-blur-xl p-5 shadow-[0_30px_80px_-30px_rgba(0,0,0,.9)]">
-     {m?<><div className="flex items-center justify-between text-xs"><span className="flex items-center gap-2 text-white/70"><LeagueBadge lg={m.lg}/>{m.lg}</span><span className="flex items-center gap-1.5 text-white/60"><I n="clock" s={12}/>{m.t}</span></div>
+     {m?<><div className="flex items-center justify-between gap-3 text-xs"><LeagueLabel lg={m.lg} className="text-white/70"/><span className="flex items-center gap-1.5 text-white/60 shrink-0"><I n="clock" s={12}/>{m.t}</span></div>
      <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-3 mt-5 text-center"><div className="flex flex-col items-center gap-2"><Crest k={m.h} s={60}/><span className="font-bold text-sm">{T[m.h][0]}</span></div><span className="text-white/50 font-bold">VS</span><div className="flex flex-col items-center gap-2"><Crest k={m.a} s={60}/><span className="font-bold text-sm">{T[m.a][0]}</span></div></div>
      <div className="grid grid-cols-3 gap-2 mt-5" role="group" aria-label="Pick a result">{[['H','Home Win'],['D','Draw'],['A','Away Win']].map(([k,l])=><button key={k} aria-pressed={pick===k} onClick={()=>setPick(k)} className={`rounded-xl border py-2.5 text-xs font-bold transition active:scale-95 ${pick===k?'bg-lime text-ink border-lime':'border-white/15 bg-white/5 hover:border-white/40'}`}>{l}</button>)}</div>
      <Btn onClick={()=>openPick(m)} className="w-full mt-4 !py-2.5">Lock in prediction</Btn></>:up.loading?<Loading label="Loading the next fixture…" min="min-h-[12rem]" size={52}/>:<p className="text-center text-sm text-white/60 py-10">Upcoming fixtures from the data provider appear here.</p>}</div>
@@ -58,7 +58,7 @@ function Ticker(){const items=Object.keys(LG);const row=[...items,...items].map(
 
 function FixtureCard({m,pick,onPick,onLock}){return <div className="rounded-2xl border border-line bg-card overflow-hidden flex flex-col transition hover:border-white/25 hover:-translate-y-1">
  <div className="px-4 pt-4 pb-4" style={{background:`linear-gradient(135deg,${T[m.h][1]}24,transparent 55%,${T[m.a][1]}24)`}}>
-  <div className="flex items-center justify-between text-[11px] text-mute"><span className="flex items-center gap-1.5 min-w-0"><LeagueBadge lg={m.lg} s={20}/><span className="truncate">{m.lg}</span></span><span className="font-bold text-sky">Upcoming</span></div>
+  <div className="flex items-center justify-between text-[11px] text-mute"><LeagueLabel lg={m.lg} s={20} className="gap-1.5"/><span className="font-bold text-sky">Upcoming</span></div>
   <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-2 mt-4 text-center"><div className="flex flex-col items-center gap-2 min-w-0"><Crest k={m.h} s={48}/><span className="text-xs font-bold leading-tight">{T[m.h][0]}</span></div><span className="text-[10px] font-bold text-mute">VS</span><div className="flex flex-col items-center gap-2 min-w-0"><Crest k={m.a} s={48}/><span className="text-xs font-bold leading-tight">{T[m.a][0]}</span></div></div>
   <p className="text-center text-xs text-mute mt-3 flex items-center justify-center gap-1.5"><I n="clock" s={12}/>{m.t}</p></div>
  <div className="p-4 pt-3 mt-auto"><div className="grid grid-cols-3 gap-1.5" role="group" aria-label={`Pick a result for ${T[m.h][0]} vs ${T[m.a][0]}`}>{[['H','Home Win',m.h],['D','Draw','X'],['A','Away Win',m.a]].map(([k,l,c])=><button key={k} aria-pressed={pick===k} onClick={()=>onPick(k)} className={`rounded-xl border py-2 text-[11px] font-bold leading-tight transition active:scale-95 ${pick===k?'bg-lime text-ink border-lime':'border-line bg-bg2 hover:border-white/40'}`}><span className="block text-[9px] opacity-60">{c}</span>{l}</button>)}</div>

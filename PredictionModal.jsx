@@ -4,7 +4,7 @@ import {T,OU,marketLines,conflicts} from './data'
 import {Ctx} from './context'
 import {I} from './Icon'
 import {Crest,Btn} from './ui'
-import {LeagueBadge} from './MatchCard'
+import {LeagueLabel} from './MatchCard'
 import {useSocial} from './SocialContext'
 
 const Opt=({on,onClick,children})=><button onClick={onClick} className={`rounded-xl border px-3 py-3 text-sm font-bold transition active:scale-95 ${on?'border-lime bg-lime text-ink shadow-[0_6px_24px_-10px_rgba(163,255,18,.7)]':'border-line bg-card hover:border-white/25'}`}>{children}</button>
@@ -24,7 +24,7 @@ export function PredictionModal(){
  const sc=sel.score;
  return <div className="fixed inset-0 z-50 grid place-items-end sm:place-items-center bg-black/70 backdrop-blur-sm safe-sides" onClick={()=>setModal(null)}>
   <motion.div initial={{opacity:0,y:40}} animate={{opacity:1,y:0}} transition={{duration:.25}} onClick={e=>e.stopPropagation()} className="w-full sm:max-w-lg max-h-[92dvh] overflow-y-auto bg-bg2 border border-line rounded-t-3xl sm:rounded-3xl p-5 sm:p-6" style={{paddingBottom:'max(1.25rem,env(safe-area-inset-bottom))'}}>
-   <div className="flex justify-between items-start"><span className="flex items-center gap-2 text-xs font-semibold text-mute"><LeagueBadge lg={m.lg}/>{m.lg} · {m.t}</span><button onClick={()=>setModal(null)} className="text-mute hover:text-white"><I n="x"/></button></div>
+   <div className="flex justify-between items-start gap-3"><LeagueLabel lg={m.lg} text={`${m.lg} · ${m.t}`} className="text-xs font-semibold text-mute"/><button onClick={()=>setModal(null)} className="text-mute hover:text-white shrink-0"><I n="x"/></button></div>
    {done?<div className="text-center py-8">
      <div className="relative w-24 h-24 mx-auto"><motion.span className="absolute inset-0 rounded-full border-2 border-emerald-400" initial={{scale:.6,opacity:.9}} animate={{scale:1.7,opacity:0}} transition={{duration:1,repeat:1}}/>
       <motion.div className="relative w-24 h-24 rounded-full bg-emerald-400 grid place-items-center" initial={{scale:0}} animate={{scale:1}} transition={{type:'spring',stiffness:260,damping:16}}><svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="#080B0A" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"><motion.path d="M20 6 9 17l-5-5" initial={{pathLength:0}} animate={{pathLength:1}} transition={{delay:.25,duration:.45}}/></svg></motion.div></div>

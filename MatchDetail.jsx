@@ -4,7 +4,7 @@ import {T,marketLines} from './data'
 import {Ctx} from './context'
 import {I} from './Icon'
 import {Crest,Btn} from './ui'
-import {LeagueBadge,StatusPill} from './MatchCard'
+import {LeagueLabel,StatusPill} from './MatchCard'
 
 export const CommBar=({m})=>{const c=m.comm;return <div>
  <div className="flex h-2.5 rounded-full overflow-hidden gap-0.5"><div style={{width:c.H+'%'}} className="bg-sky"/><div style={{width:c.D+'%'}} className="bg-[#5b665e]"/><div style={{width:c.A+'%'}} className="bg-white/80"/></div>
@@ -18,7 +18,7 @@ export function MatchDetail(){
  return <div className="fixed inset-0 z-40 grid place-items-end sm:place-items-center bg-black/70 backdrop-blur-sm safe-sides" onClick={()=>setDetail(null)}>
   <motion.div initial={{opacity:0,y:40}} animate={{opacity:1,y:0}} transition={{duration:.25}} onClick={e=>e.stopPropagation()} className="w-full sm:max-w-2xl max-h-[94dvh] overflow-y-auto bg-bg2 border border-line rounded-t-3xl sm:rounded-3xl" style={{paddingBottom:'env(safe-area-inset-bottom,0px)'}}>
    <div className="relative p-5 sm:p-7 border-b border-line"><div className="glow absolute inset-0 pointer-events-none"/>
-    <div className="relative flex justify-between items-center"><span className="flex items-center gap-2 text-xs font-semibold text-mute"><LeagueBadge lg={m.lg}/>{m.lg}</span><div className="flex items-center gap-3"><StatusPill m={m}/><button onClick={()=>setDetail(null)} className="text-mute hover:text-white"><I n="x"/></button></div></div>
+    <div className="relative flex justify-between items-center gap-3"><LeagueLabel lg={m.lg} className="text-xs font-semibold text-mute"/><div className="flex items-center gap-3 shrink-0"><StatusPill m={m}/><button onClick={()=>setDetail(null)} className="text-mute hover:text-white"><I n="x"/></button></div></div>
     <div className="relative grid grid-cols-[1fr_auto_1fr] items-center gap-3 mt-6 text-center">
      <div className="flex flex-col items-center gap-3"><Crest k={m.h} s={72}/><span className="font-bold text-sm sm:text-base">{T[m.h][0]}</span></div>
      {m.st==='upcoming'?<span className="text-mute font-bold">VS</span>:<span className="text-4xl font-extrabold tabular-nums">{m.sc[0]}<span className="text-mute mx-1">–</span>{m.sc[1]}</span>}

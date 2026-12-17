@@ -8,7 +8,7 @@ import {toMatch,rehydrate,verdict} from './liveMatch'
 import {I} from './Icon'
 import {Crest,Btn} from './ui'
 import {Sheet} from './Sheet'
-import {StatusPill,LeagueBadge} from './MatchCard'
+import {StatusPill,LeagueLabel} from './MatchCard'
 
 const Chip=({children})=><span className="text-[10px] font-semibold text-mute border border-line rounded-full px-2 py-0.5">{children}</span>;
 
@@ -24,7 +24,7 @@ export function PredictionHistory(){
  const cur=sel&&rows.find(r=>r.m.id===sel);
  return <div><h2 className="font-bold text-lg mb-4">My predictions <span className="text-mute text-sm font-medium">({rows.length})</span></h2>
   {rows.length?<div className="grid sm:grid-cols-2 xl:grid-cols-3 gap-3">{rows.map(({m,p})=>{const L=marketLines(p,m);return <button key={m.id} onClick={()=>setSel(m.id)} aria-label={`Open prediction details: ${T[m.h][0]} vs ${T[m.a][0]}`} className="text-left rounded-2xl bg-card border border-line p-4 transition hover:border-white/30 hover:-translate-y-0.5">
-   <div className="flex items-center justify-between gap-2 text-[11px] text-mute"><span className="flex items-center gap-1.5 min-w-0"><LeagueBadge lg={m.lg} s={18}/><span className="truncate">{m.lg}</span></span><StatusPill m={m}/></div>
+   <div className="flex items-center justify-between gap-2 text-[11px] text-mute"><LeagueLabel lg={m.lg} s={18} className="gap-1.5"/><StatusPill m={m}/></div>
    <div className="flex items-center gap-2.5 mt-3"><Crest k={m.h} s={34}/><span className="text-sm font-extrabold truncate">{T[m.h][0]}</span><span className="text-xs text-mute">{m.st==='upcoming'||!m.hasScore?'vs':`${m.sc[0]}–${m.sc[1]}`}</span><span className="text-sm font-extrabold truncate">{T[m.a][0]}</span><Crest k={m.a} s={34}/></div>
    <div className="flex flex-wrap gap-1.5 mt-3">{L.slice(0,3).map(([a])=><Chip key={a}>{a}</Chip>)}{L.length>3&&<Chip>+{L.length-3}</Chip>}</div>
    <p className="text-[11px] text-mute mt-3 flex items-center justify-between"><span>{L.length} market{L.length===1?'':'s'}</span><span className="text-sky font-bold">View details</span></p></button>})}</div>

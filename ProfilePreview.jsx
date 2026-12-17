@@ -12,4 +12,4 @@ export function ProfilePreview({d}){const club=d.club||'ARS';return <div classNa
   <p className="text-lg font-extrabold mt-2 break-words">{d.name||'Your name'}</p><p className="text-xs text-mute">@{d.username||'username'}{d.cc&&<> · {flag(d.cc)} {countryName(d.cc)}</>}</p>
   <p className="text-sm text-mute mt-3 break-words min-h-[1.25rem]">{d.bio||'Your bio will appear here.'}</p>
   <div className="flex items-center gap-2 mt-4 text-sm"><Crest k={club} s={26}/><span className="font-semibold">{T[club][0]}</span></div>
-  {d.leagues&&d.leagues.length>0&&<div className="flex flex-wrap gap-1.5 mt-3">{d.leagues.map(l=><span key={l} className="inline-flex items-center gap-1.5 text-[11px] text-mute border border-line rounded-full pl-1 pr-2.5 py-0.5"><LeagueBadge lg={l} s={18}/>{l}</span>)}</div>}</div></div>}
+  {d.leagues&&d.leagues.length>0&&<div className="flex flex-wrap gap-1.5 mt-3">{d.leagues.map(l=><span key={l} className="inline-flex items-center gap-1.5 max-w-full min-w-0 text-[11px] text-mute border border-line rounded-full pl-1 pr-2.5 py-0.5"><LeagueBadge lg={l} s={18}/><span className="truncate min-w-0" title={l}>{l}</span></span>)}</div>}</div></div>}

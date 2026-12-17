@@ -6,7 +6,7 @@ import {ME,flag} from './compData'
 import {fanPreds} from './socialData'
 import {I} from './Icon'
 import {Btn,Crest} from './ui'
-import {LeagueBadge,StatusPill} from './MatchCard'
+import {LeagueLabel,StatusPill} from './MatchCard'
 import {CommBar} from './MatchDetail'
 import {MATCH_DATA} from './matchData'
 import {teamName,tone,getPlayer} from './intelHelpers'
@@ -17,7 +17,7 @@ const TABS=[['overview','Overview'],['predictions','Predictions'],['lineups','Li
 const resLabel=(m,r)=>r==='H'?teamName(m.h)+' win':r==='A'?teamName(m.a)+' win':'Draw';
 
 function Header({m}){return <div className="relative overflow-hidden rounded-3xl border border-line p-5 sm:p-8" style={{background:`linear-gradient(135deg,${T[m.h][1]}30,rgb(var(--card)) 50%,${T[m.a][1]}30)`}}>
- <div className="flex flex-wrap items-center justify-between gap-3 text-xs text-mute"><span className="flex items-center gap-2"><LeagueBadge lg={m.lg}/>{m.lg}</span><StatusPill m={m}/></div>
+ <div className="flex flex-wrap items-center justify-between gap-3 text-xs text-mute"><LeagueLabel lg={m.lg}/><StatusPill m={m}/></div>
  <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-3 mt-6 text-center"><div className="flex flex-col items-center gap-3"><Crest k={m.h} s={72}/><span className="font-extrabold text-sm sm:text-lg">{T[m.h][0]}</span></div>
   {m.st==='upcoming'?<div><p className="text-mute font-bold">VS</p><p className="text-xs text-mute mt-1">{m.t}</p></div>:<div><p className="text-4xl sm:text-5xl font-extrabold tabular-nums">{m.sc[0]}<span className="text-mute mx-1.5">–</span>{m.sc[1]}</p><p className="text-xs text-mute mt-1">{m.st==='live'?`Live demo · ${m.min}'`:'Full time (demo)'}</p></div>}
   <div className="flex flex-col items-center gap-3"><Crest k={m.a} s={72}/><span className="font-extrabold text-sm sm:text-lg">{T[m.a][0]}</span></div></div>

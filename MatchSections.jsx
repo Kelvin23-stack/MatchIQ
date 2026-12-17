@@ -47,7 +47,7 @@ function Ring({pct}){
  return <div className="relative w-24 h-24 shrink-0" role="img" aria-label={pct==null?'Form unavailable':`Form ${pct} percent`}>
   <svg viewBox="0 0 80 80" className="w-full h-full -rotate-90" aria-hidden="true"><circle cx="40" cy="40" r={r} fill="none" strokeWidth="5" stroke="currentColor" className="text-line"/>{pct>0&&<circle cx="40" cy="40" r={r} fill="none" stroke={col} strokeWidth="5" strokeLinecap="round" strokeDasharray={`${c*pct/100} ${c}`}/>}</svg>
   <div className="absolute inset-0 grid place-items-center text-center"><div><p className="text-xl font-extrabold leading-none tabular-nums" style={{color:col}}>{pct==null?'–':pct+'%'}</p><p className="text-[10px] tracking-widest text-mute mt-1">FORM</p></div></div></div>}
-const Band=({children,lime})=><div className={`text-center text-[11px] sm:text-xs font-bold uppercase tracking-wider py-1.5 px-3 rounded-lg ${lime?'bg-lime text-ink':'bg-bg2 text-mute'}`}>{children}</div>;
+const Band=({children,lime})=><div className={`truncate text-center text-[11px] sm:text-xs font-bold uppercase tracking-wider py-1.5 px-3 rounded-lg ${lime?'bg-lime text-ink':'bg-bg2 text-mute'}`}>{children}</div>;
 function Last5Side({team,r,ok,right}){
  const f=useMemo(()=>r.data?normForm(r.data,team.id):null,[r.data,team.id]);
  let body;

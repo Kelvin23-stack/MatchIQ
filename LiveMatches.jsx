@@ -64,8 +64,8 @@ export function StandingsView({groups,highlight}){
 export function CompetitionChips({all,onAll}){
  const {league}=useDataSettings();const L=useLeagueList();
  if(L.loading||!L.list.length)return null;
- const cur=all?'all':(league||String(L.list[0].id)),chip=on=>`whitespace-nowrap inline-flex items-center gap-2 rounded-full px-3.5 py-1.5 text-xs font-semibold border transition ${on?'bg-lime text-ink border-lime':'border-line text-mute hover:text-white'}`;
- return <div role="tablist" aria-label="Competition" className="flex gap-2 overflow-x-auto no-scrollbar mb-4">{onAll&&L.list.length>1&&<button role="tab" aria-selected={cur==='all'} onClick={()=>onAll(true)} className={chip(cur==='all')}>All</button>}{L.list.map(l=>{const on=String(l.id)===cur;return <button key={l.id} role="tab" aria-selected={on} onClick={()=>{setLeague(l.id);onAll&&onAll(false)}} className={chip(on)}>{l.logo&&<img src={l.logo} alt="" referrerPolicy="no-referrer" className="w-4 h-4 object-contain"/>}{l.name}</button>})}</div>}
+ const cur=all?'all':(league||String(L.list[0].id)),chip=on=>`shrink-0 max-w-[85vw] sm:max-w-xs whitespace-nowrap inline-flex items-center gap-2 rounded-full px-3.5 py-1.5 text-xs font-semibold border transition ${on?'bg-lime text-ink border-lime':'border-line text-mute hover:text-white'}`;
+ return <div role="tablist" aria-label="Competition" className="flex gap-2 overflow-x-auto no-scrollbar mb-4">{onAll&&L.list.length>1&&<button role="tab" aria-selected={cur==='all'} onClick={()=>onAll(true)} className={chip(cur==='all')}>All</button>}{L.list.map(l=>{const on=String(l.id)===cur;return <button key={l.id} role="tab" aria-selected={on} onClick={()=>{setLeague(l.id);onAll&&onAll(false)}} title={l.name} className={chip(on)}>{l.logo&&<img src={l.logo} alt="" referrerPolicy="no-referrer" className="w-4 h-4 object-contain shrink-0"/>}<span className="truncate min-w-0">{l.name}</span></button>})}</div>}
 
 const FILTER={Live:m=>m.st==='live',Upcoming:m=>m.st==='upcoming',Finished:m=>m.st==='ft'};
 // day -> competition -> matches. Competitions keep the order of HIGHLIGHTLY_LEAGUES.
