@@ -104,3 +104,10 @@ Tabs: Overview, Statistics, Lineups, Timeline, H2H, Form, Standings (`lmatch/{id
 - The feed defaults to **All** enabled competitions (remembered as `matchiq.feedAll`). Each competition costs one request per day shown; choose a single competition in the chips to save requests.
 - Header search covers today's fixtures in every enabled competition (same cached requests as the feed), favourites and competition names. Players link to the existing Player Intelligence search.
 
+## 13. Mobile viewport rules (index.css, "Mobile viewport foundations")
+- Touch devices: every text field is at least 16px (`@media (pointer:coarse)`), because iOS Safari zooms into smaller ones. Pinch-zoom stays enabled: never add `maximum-scale` or `user-scalable=no` to the viewport meta.
+- `html, body { overflow-x: clip }` stops anything (slide animations, drawers) from panning the page sideways. Note: because overflow is clipped, `document.scrollWidth` can no longer be used to detect overflow; measure element rectangles instead.
+- `min-h-screen` / `h-screen` use `dvh`, and `max-h-[..dvh]` is used for sheets, so layouts do not jump when browser toolbars show/hide or the phone rotates.
+- Landscape notches: `body` and every fixed overlay respect `env(safe-area-inset-*)` (helpers: `.safe-sides`, `.inset-x-safe`, `.pop-right`).
+- Grids with no column template get a shrinkable default column (`:where(.grid)`), and form controls may shrink (`min-width:0`). Do not put a transform/filter on a wrapper that contains `position:fixed` elements.
+

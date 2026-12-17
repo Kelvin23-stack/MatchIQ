@@ -22,8 +22,8 @@ export function PredictionModal(){
  const lines=marketLines(clean,m),edit=!!store[m.id],open=m.st==='upcoming';
  const go=()=>{if(!open||!lines.length)return;save(m,clean,edit);setDone(true)};
  const sc=sel.score;
- return <div className="fixed inset-0 z-50 grid place-items-end sm:place-items-center bg-black/70 backdrop-blur-sm" onClick={()=>setModal(null)}>
-  <motion.div initial={{opacity:0,y:40}} animate={{opacity:1,y:0}} transition={{duration:.25}} onClick={e=>e.stopPropagation()} className="w-full sm:max-w-lg max-h-[92vh] overflow-y-auto bg-bg2 border border-line rounded-t-3xl sm:rounded-3xl p-5 sm:p-6" style={{paddingBottom:'max(1.25rem,env(safe-area-inset-bottom))'}}>
+ return <div className="fixed inset-0 z-50 grid place-items-end sm:place-items-center bg-black/70 backdrop-blur-sm safe-sides" onClick={()=>setModal(null)}>
+  <motion.div initial={{opacity:0,y:40}} animate={{opacity:1,y:0}} transition={{duration:.25}} onClick={e=>e.stopPropagation()} className="w-full sm:max-w-lg max-h-[92dvh] overflow-y-auto bg-bg2 border border-line rounded-t-3xl sm:rounded-3xl p-5 sm:p-6" style={{paddingBottom:'max(1.25rem,env(safe-area-inset-bottom))'}}>
    <div className="flex justify-between items-start"><span className="flex items-center gap-2 text-xs font-semibold text-mute"><LeagueBadge lg={m.lg}/>{m.lg} · {m.t}</span><button onClick={()=>setModal(null)} className="text-mute hover:text-white"><I n="x"/></button></div>
    {done?<div className="text-center py-8">
      <div className="relative w-24 h-24 mx-auto"><motion.span className="absolute inset-0 rounded-full border-2 border-emerald-400" initial={{scale:.6,opacity:.9}} animate={{scale:1.7,opacity:0}} transition={{duration:1,repeat:1}}/>

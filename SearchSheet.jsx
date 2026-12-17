@@ -25,7 +25,7 @@ export function SearchSheet({onClose}){
  const matches=on?pool.filter(m=>[TN(m.h),TN(m.a),m.lg,m.country].some(s=>norm(s).includes(needle))).sort((a,b)=>(a.ts||0)-(b.ts||0)).slice(0,25):[];
  const comps=on?L.list.filter(c=>norm(c.name).includes(needle)||norm(c.country).includes(needle)):[];
  return createPortal(<div role="dialog" aria-modal="true" aria-label="Search" className="fixed inset-0 z-[70] bg-bg/95 backdrop-blur-xl pop overflow-y-auto">
-  <div className="max-w-2xl mx-auto px-4 pb-10" style={{paddingTop:'max(1rem,env(safe-area-inset-top))'}}>
+  <div className="max-w-2xl mx-auto pb-10" style={{paddingTop:'max(1rem,env(safe-area-inset-top))',paddingLeft:'max(1rem,env(safe-area-inset-left,0px))',paddingRight:'max(1rem,env(safe-area-inset-right,0px))'}}>
    <div className="flex items-center gap-3">
     <div className="relative flex-1"><span className="absolute left-4 top-1/2 -translate-y-1/2 text-mute"><I n="search" s={18}/></span>
      <input ref={ref} value={q} onChange={e=>setQ(e.target.value)} placeholder="Search teams and competitions" aria-label="Search teams and competitions" autoComplete="off" className="w-full h-12 rounded-full bg-card border border-line pl-11 pr-4 text-[15px] outline-none focus:border-lime/60 transition"/></div>

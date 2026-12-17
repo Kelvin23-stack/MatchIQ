@@ -79,3 +79,47 @@ html[data-theme=light] .text-\[\#C7CDD4\]{color:#6b7280}
 html[data-theme=light] .scope-dark .text-\[\#C7CDD4\]{color:#c7cdd4}
 html[data-theme=light] .text-\[\#CD7F32\]{color:#a35a14}
 html[data-theme=light] .scope-dark .text-\[\#CD7F32\]{color:#cd7f32}
+
+/* ================= Mobile viewport foundations =================
+   Everything below fixes causes at the root so every screen benefits, instead of patching individual pages. */
+
+/* 1. No zoom-on-focus. iOS Safari zooms into any text field whose font size is under 16px and often stays zoomed afterwards, which reads as the
+      layout "shifting". On touch devices every editable control is therefore at least 16px. Pinch-zoom is NOT disabled (no maximum-scale /
+      user-scalable in the viewport meta), so accessibility is unchanged. Desktop keeps the designed sizes. */
+@media (pointer:coarse){
+ input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=file]):not([type=color]):not([type=button]):not([type=submit]):not([type=image]),select,textarea{font-size:max(16px,1em)!important}
+}
+/* Removes the 300ms double-tap-to-zoom delay on controls while leaving pinch-zoom available. */
+a,button,summary,label,select,textarea,input,[role=button],[role=link],[role=tab]{touch-action:manipulation}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}   /* stops iOS inflating text when the phone is rotated */
+
+/* 2. Horizontal containment. overflow-x:hidden on body alone is ignored by iOS Safari for panning; clip on the root also does not create a scroll
+      container, so sticky headers keep working. Slide / drawer animations can then never pan the page sideways. */
+html,body{max-width:100%}
+/* Form controls have an intrinsic width (about 20 characters). As flex/grid children they refuse to shrink below it, which is what pushed forms past the
+   screen edge on narrow phones once text is 16px. Letting them shrink fixes every form at once. */
+input,select,textarea{min-width:0;max-width:100%}
+/* Grid "blow-out": a grid with no column template gets one auto column that grows to its widest unbreakable content, past the screen edge. This gives every
+   grid a shrinkable default column. :where() keeps specificity at zero, so every explicit grid-cols-* / responsive variant / inline template still wins. */
+:where(.grid){grid-template-columns:minmax(0,1fr)}
+@supports (overflow:clip){html,body{overflow-x:clip}}
+
+/* 3. Viewport height. 100vh is the height with the browser toolbar HIDDEN, so full-height screens jump when Safari/Chrome toolbars show or hide
+      and when the phone rotates. dvh follows the real visible height. The first declaration is the fallback for older browsers. */
+.min-h-screen{min-height:100vh;min-height:100dvh}
+.h-screen{height:100vh;height:100dvh}
+@supports not (height:1dvh){
+ .max-h-\[92dvh\]{max-height:92vh}.max-h-\[94dvh\]{max-height:94vh}.max-h-\[60dvh\]{max-height:60vh}.max-h-\[48dvh\]{max-height:48vh}
+ .h-\[calc\(100dvh-9rem\)\]{height:calc(100vh - 9rem)}.h-\[calc\(100dvh-13rem\)\]{height:calc(100vh - 13rem)}.h-\[calc\(100dvh-15rem\)\]{height:calc(100vh - 15rem)}
+}
+
+/* 4. Notches and rounded corners in landscape. viewport-fit=cover lets the page draw edge to edge, so in-flow content and every fixed overlay
+      must stay clear of the left/right safe areas. (env() is 0 on devices without a notch, so nothing changes there.) */
+body{padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inset-right,0px)}
+.safe-sides{padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inset-right,0px)}
+.pop-right{right:max(1rem,env(safe-area-inset-right,0px))}
+@media (min-width:640px){.pop-right{right:max(2rem,env(safe-area-inset-right,0px))}}
+@media (max-width:639px){.inset-x-safe{left:max(.75rem,env(safe-area-inset-left,0px));right:max(.75rem,env(safe-area-inset-right,0px))}}
+
+/* 5. Desktop only: reserve the scrollbar's width so opening a modal (which hides it) or switching to a short tab does not nudge the layout sideways. */
+@media (hover:hover) and (pointer:fine){html{scrollbar-gutter:stable}}

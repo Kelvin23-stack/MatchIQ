@@ -15,8 +15,8 @@ const Pct=({l,v})=><div className="mb-2"><div className="flex justify-between te
 export function MatchDetail(){
  const {detail:m,setDetail,openPick,store,nav}=useContext(Ctx);if(!m)return null;
  const p=store[m.id],lines=p?marketLines(p,m):[],s=m.stats;
- return <div className="fixed inset-0 z-40 grid place-items-end sm:place-items-center bg-black/70 backdrop-blur-sm" onClick={()=>setDetail(null)}>
-  <motion.div initial={{opacity:0,y:40}} animate={{opacity:1,y:0}} transition={{duration:.25}} onClick={e=>e.stopPropagation()} className="w-full sm:max-w-2xl max-h-[94vh] overflow-y-auto bg-bg2 border border-line rounded-t-3xl sm:rounded-3xl" style={{paddingBottom:'env(safe-area-inset-bottom,0px)'}}>
+ return <div className="fixed inset-0 z-40 grid place-items-end sm:place-items-center bg-black/70 backdrop-blur-sm safe-sides" onClick={()=>setDetail(null)}>
+  <motion.div initial={{opacity:0,y:40}} animate={{opacity:1,y:0}} transition={{duration:.25}} onClick={e=>e.stopPropagation()} className="w-full sm:max-w-2xl max-h-[94dvh] overflow-y-auto bg-bg2 border border-line rounded-t-3xl sm:rounded-3xl" style={{paddingBottom:'env(safe-area-inset-bottom,0px)'}}>
    <div className="relative p-5 sm:p-7 border-b border-line"><div className="glow absolute inset-0 pointer-events-none"/>
     <div className="relative flex justify-between items-center"><span className="flex items-center gap-2 text-xs font-semibold text-mute"><LeagueBadge lg={m.lg}/>{m.lg}</span><div className="flex items-center gap-3"><StatusPill m={m}/><button onClick={()=>setDetail(null)} className="text-mute hover:text-white"><I n="x"/></button></div></div>
     <div className="relative grid grid-cols-[1fr_auto_1fr] items-center gap-3 mt-6 text-center">

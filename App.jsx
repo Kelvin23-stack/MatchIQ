@@ -31,7 +31,7 @@ function Router({view}){
  useEffect(()=>{if(r!==view){if(!user&&r==='login'&&view!=='onboarding')saveReturn(view);location.replace('#'+r)}},[r,view]);
  const grp=r==='landing'?'l':AUTH.includes(r)?'a'+r:r==='onboarding'?'o':'d';
  const C={signup:SignUp,login:Login,forgot:Forgot,reset:Reset}[r];
- return <motion.div key={grp} initial={{opacity:0,y:14}} animate={{opacity:1,y:0}} transition={{duration:.4}}>{r==='landing'?<Landing/>:C?<C/>:r==='onboarding'?<Onboarding/>:<Shell tab={tabOf(r)} route={r}/>}</motion.div>}
+ return <motion.div key={grp} initial={{opacity:0}} animate={{opacity:1}} transition={{duration:.3}}>{r==='landing'?<Landing/>:C?<C/>:r==='onboarding'?<Onboarding/>:<Shell tab={tabOf(r)} route={r}/>}</motion.div>}
 
 function UserSync({r}){const {user}=useAuth();r.current=user;return null}
 
