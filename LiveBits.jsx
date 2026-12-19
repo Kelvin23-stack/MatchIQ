@@ -33,7 +33,7 @@ export function Async({s,children,banner=true}){
  return <>{banner&&<DataBanner s={s}/>}{children}</>}
 export function LiveStatus({st}){
  if(!st)return null;const e=st.elapsed!=null?`${st.elapsed}${st.extra?'+'+st.extra:''}'`:'';
- if(st.kind==='live')return <span className="flex items-center gap-1.5 text-[11px] font-bold text-red-400 bg-red-500/10 border border-red-500/20 rounded-full px-2.5 py-1"><span className="w-1.5 h-1.5 rounded-full bg-red-400 animate-pulse"/>LIVE{e?` · ${e}`:''}</span>;
+ if(st.kind==='live')return <span className="flex items-center gap-1.5 text-[11px] font-bold text-brand bg-brand/10 border border-brand/30 rounded-full px-2.5 py-1"><span className="live-dot"/>LIVE{e?` · ${e}`:''}</span>;
  if(st.kind==='break')return <span className="text-[11px] font-bold text-amber-400 border border-amber-400/30 rounded-full px-2.5 py-1">{st.long||'Half-time'}</span>;
  if(st.kind==='finished')return <span className="text-[11px] font-bold text-mute border border-line rounded-full px-2.5 py-1">{st.short==='FT'?'FULL TIME':st.long.toUpperCase()}</span>;
  if(st.kind==='off')return <span className="text-[11px] font-bold text-amber-400 border border-amber-400/30 rounded-full px-2.5 py-1">{st.long||st.short}</span>;

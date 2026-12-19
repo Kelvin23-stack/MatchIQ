@@ -6,6 +6,7 @@ import {countryName} from './countries'
 import {Ctx} from './context'
 import {useAuth} from './AuthContext'
 import {useSocial} from './SocialContext'
+import {useStreak} from './streakStore'
 import {V} from './validation'
 import {I} from './Icon'
 import {Av,Crest,Btn,ClubBox} from './ui'
@@ -36,7 +37,7 @@ function Editor({onClose}){
    <div className="flex gap-3"><Btn v="s" onClick={onClose}>Cancel</Btn><Btn onClick={save} className={dirty?'':'opacity-40 pointer-events-none'}>Save changes</Btn>{dirty&&<button onClick={()=>setD(init)} className="text-sm text-mute hover:text-white px-2">Reset</button>}</div></div>
   <div className="lg:sticky lg:top-24"><p className="text-xs font-bold uppercase tracking-wider text-mute mb-3">Live preview</p><ProfilePreview d={d}/></div></div>}
 
-export function Profile(){
+export function Profile(){const streak=useStreak();
  const {user}=useAuth();const {store}=useContext(Ctx);const mine=Object.values(store).filter(p=>p.m).sort((a,b)=>b.at-a.at).slice(0,5);const [edit,setEdit]=useState(false);const L=levelInfo(ME.xp),club=T[ME.club];
  return <div className="space-y-8">
   <div className="relative overflow-hidden rounded-3xl border border-line" style={{background:`linear-gradient(135deg,${club[1]}33,rgb(var(--card)) 55%,rgb(var(--bg2)))`}}>
@@ -48,7 +49,7 @@ export function Profile(){
      <div className="mt-4 max-w-sm"><div className="flex justify-between text-xs mb-1.5"><span className="font-bold">Level {L.level} · {L.title}</span><span className="text-mute">{ME.xp.toLocaleString()} / {L.nxt.toLocaleString()} XP</span></div><div className="h-2 rounded-full bg-black/30 overflow-hidden"><div className="h-full rounded-full bg-sky" style={{width:L.pct+'%'}}/></div></div></div>
     {!edit&&<Btn v="s" onClick={()=>setEdit(true)} className="self-start"><I n="edit" s={15}/>Edit profile</Btn>}</div></div>
   {edit&&<section><h2 className="font-bold text-lg mb-4">Edit profile</h2><Editor onClose={()=>setEdit(false)}/></section>}
-  <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4"><Stat l="Total points" v={ME.points.toLocaleString()} ic="trophy" c="text-gold"/><Stat l="Accuracy" v={ME.acc+'%'} ic="check" c="text-emerald-400"/><Stat l="Current streak" v={ME.streak} ic="flame" c="text-flame"/><Stat l="Longest streak" v={ME.longest} ic="bolt" c="text-sky"/></div>
+  <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4"><Stat l="Total points" v={ME.points.toLocaleString()} ic="trophy" c="text-gold"/><Stat l="Accuracy" v={ME.acc+'%'} ic="check" c="text-emerald-400"/><Stat l="Current streak" v={streak.current} ic="flame" c="text-flame"/><Stat l="Longest streak" v={streak.longest} ic="bolt" c="text-sky"/></div>
   <p className="text-[11px] text-mute -mt-5">Points, accuracy, streaks and competition history are placeholders until Phase 2. Recent predictions are your real saved picks.</p>
   <section><h2 className="font-bold text-lg mb-4">Achievements</h2><Badges compact/></section>
   <div className="grid lg:grid-cols-2 gap-6">

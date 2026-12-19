@@ -30,6 +30,6 @@ export function UserModal(){
   <div className="flex gap-1.5">{dots.map((w,i)=><span key={i} className={`flex-1 h-7 rounded-md grid place-items-center ${w?'bg-emerald-400/15 text-emerald-400':'bg-red-500/10 text-red-400'}`}><I n={w?'check':'x'} s={12}/></span>)}</div>
   <p className="text-[10px] uppercase tracking-wider text-mute mt-4 mb-2">Achievements</p>
   <div className="flex flex-wrap gap-2">{earned.map(b=><span key={b.id} title={b.name}><BadgeIcon icon={b.icon} color={b.color} s={40}/></span>)}</div>
-  <div className="grid grid-cols-2 gap-3 mt-6">{me?<><Btn v="s" onClick={()=>{closeUser();nav('competition/st')}}>My streak</Btn><Btn onClick={()=>{closeUser();nav('profile')}}>Edit profile</Btn></>
+  <div className="grid grid-cols-2 gap-3 mt-6">{me?<><Btn v="s" onClick={()=>{closeUser();nav('streak')}}>My streak</Btn><Btn onClick={()=>{closeUser();nav('profile')}}>Edit profile</Btn></>
    :<><Btn v="s" onClick={()=>{closeUser();openChat(u.name)}}><I n="comment" s={15}/>Message</Btn>{st==='friend'?<Btn onClick={()=>{toast('Challenge sent to '+u.name+' (demo)');closeUser()}}>Challenge</Btn>:st==='in'?<Btn onClick={()=>{accept(u.name)}}>Accept request</Btn>:st==='sent'?<Btn v="s" className="opacity-60 pointer-events-none">Request pending</Btn>:<Btn onClick={()=>sendReq(u.name)}><I n="userplus" s={15}/>Add friend</Btn>}</>}</div>
  </Sheet>}

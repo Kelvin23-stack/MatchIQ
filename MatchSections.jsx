@@ -32,9 +32,9 @@ export function MatchTabBar({tabs,value,onChange}){
   if(e.key==='ArrowRight')j=(i+1)%tabs.length;else if(e.key==='ArrowLeft')j=(i-1+tabs.length)%tabs.length;else if(e.key==='Home')j=0;else if(e.key==='End')j=tabs.length-1;else return;
   e.preventDefault();onChange(tabs[j][0]);const btns=ref.current&&ref.current.querySelectorAll('[role="tab"]');if(btns&&btns[j])btns[j].focus()};
  const fade='pointer-events-none absolute inset-y-0 w-10 from-bg to-transparent transition-opacity duration-200 ';
- return <div className="relative mt-6 mb-6 border-b border-line">
-  <div ref={ref} role="tablist" aria-label="Match sections" onKeyDown={key} className="relative flex gap-0.5 overflow-x-auto no-scrollbar scroll-smooth">{tabs.map(([k,l])=>{const on=value===k;
-   return <button key={k} role="tab" id={`mtab-${k}`} aria-selected={on} aria-controls="mpanel" tabIndex={on?0:-1} onClick={()=>onChange(k)} className={`whitespace-nowrap shrink-0 px-3.5 sm:px-4 py-3 text-sm font-semibold border-b-[3px] -mb-px rounded-t-xl transition-colors duration-200 outline-none focus-visible:ring-2 focus-visible:ring-lime/60 ${on?'border-lime text-white bg-white/[.04]':'border-transparent text-mute hover:text-white hover:bg-white/[.03]'}`}>{l}</button>})}</div>
+ return <div className="relative mt-6 mb-6">
+  <div ref={ref} role="tablist" aria-label="Match sections" onKeyDown={key} className="relative flex gap-2 overflow-x-auto no-scrollbar scroll-smooth py-1">{tabs.map(([k,l])=>{const on=value===k;
+   return <button key={k} role="tab" id={`mtab-${k}`} aria-selected={on} aria-controls="mpanel" tabIndex={on?0:-1} onClick={()=>onChange(k)} className={`pill whitespace-nowrap shrink-0 px-4 py-2.5 text-sm outline-none focus-visible:ring-2 focus-visible:ring-lime/60 ${on?'pill-on text-white':''}`}>{l}</button>})}</div>
   <span aria-hidden="true" className={fade+'left-0 bg-gradient-to-r '+(edge.l?'opacity-100':'opacity-0')}/>
   <span aria-hidden="true" className={fade+'right-0 bg-gradient-to-l '+(edge.r?'opacity-100':'opacity-0')}/></div>}
 

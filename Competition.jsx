@@ -1,15 +1,20 @@
-import React,{useState} from 'react'
+import React,{useState,useContext} from 'react'
+import {Ctx} from './context'
 import {I} from './Icon'
 import {Leaderboard} from './Leaderboard'
 import {Leagues} from './Leagues'
 import {Badges} from './Badges'
 import {XpCard,PointsXp,Streaks} from './Progress'
+import {useStreak} from './streakStore'
 import {useSocial} from './SocialContext'
 import {useEffect} from 'react'
 
 const TABS=['Global','Weekly','Monthly','Friends','Private Leagues'];
 const SECS=[['lb','Leaderboard'],['xp','Points & XP'],['st','Streaks'],['ac','Achievements']];
 const H=({id,t,sub})=><div id={'c-'+id} className="mb-4 scroll-mt-24"><h2 className="text-xl sm:text-2xl font-extrabold">{t}</h2>{sub&&<p className="text-sm text-mute mt-1">{sub}</p>}</div>;
+
+// Compact streak card for the competition sidebar. The number is live from the streak store; it opens the full Streak screen.
+function StreakCard(){const {nav}=useContext(Ctx),s=useStreak();return <button onClick={()=>nav('streak')} className="w-full text-left surface-glow !rounded-2xl p-5 flex items-center gap-4 hover:border-brand/50 transition"><span className="flick text-brand"><I n="flame" s={34}/></span><div><p className="text-3xl font-extrabold leading-none num">{s.current}</p><p className="text-xs text-mute mt-1">day streak · view details</p></div></button>}
 
 export function Competition({section}){
  const [tab,setTab]=useState('Global');const {openUser}=useSocial();
@@ -23,7 +28,7 @@ export function Competition({section}){
   <div className="grid xl:grid-cols-3 gap-6 items-start"><div id="c-lb" className="xl:col-span-2 min-w-0 scroll-mt-24">
    <div className="flex gap-1 overflow-x-auto no-scrollbar border-b border-line mb-5">{TABS.map(t=><button key={t} onClick={()=>setTab(t)} className={`whitespace-nowrap px-4 py-3 text-sm font-semibold border-b-2 -mb-px transition ${tab===t?'border-lime text-white':'border-transparent text-mute hover:text-white'}`}>{t}</button>)}</div>
    <div key={tab} className="slide">{tab==='Private Leagues'?<Leagues onUser={openUser}/>:<Leaderboard kind={tab.toLowerCase()} onUser={openUser}/>}</div></div>
-   <div className="space-y-4 xl:sticky xl:top-24"><XpCard/><button onClick={()=>go('st')} className="w-full text-left rounded-2xl border border-flame/25 bg-gradient-to-br from-flame/15 to-card p-5 flex items-center gap-4 hover:border-flame/50 transition"><span className="flick text-flame"><I n="flame" s={34}/></span><div><p className="text-3xl font-extrabold leading-none">5</p><p className="text-xs text-mute mt-1">prediction streak · view details</p></div></button></div></div>
+   <div className="space-y-4 xl:sticky xl:top-24"><XpCard/><StreakCard/></div></div>
   <section className="mt-14"><H id="xp" t="Points & XP" sub="Points rank you against others. XP levels you up."/><PointsXp/></section>
   <section className="mt-14"><H id="st" t="Prediction streaks" sub="Back-to-back correct calls unlock milestone badges."/><Streaks/></section>
   <section className="mt-14 pb-4"><H id="ac" t="Achievements" sub="Tap a badge to see how to unlock it."/><Badges/></section>

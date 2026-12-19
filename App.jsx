@@ -5,6 +5,8 @@ import {Ctx} from './context'
 import {useStored} from './hooks'
 import {snap,rehydrate} from './liveMatch'
 import {AuthProvider,useAuth,saveReturn,peekReturn} from './AuthContext'
+import {initStreak,completeToday} from './streakStore'
+import {StreakCelebrationHost} from './StreakCelebration'
 import {SocialProvider} from './SocialContext'
 import {Landing} from './Landing'
 import {Shell,TABS} from './Dashboard'
@@ -33,7 +35,7 @@ function Router({view}){
  const C={signup:SignUp,login:Login,forgot:Forgot,reset:Reset}[r];
  return <motion.div key={grp} initial={{opacity:0}} animate={{opacity:1}} transition={{duration:.3}}>{r==='landing'?<Landing/>:C?<C/>:r==='onboarding'?<Onboarding/>:<Shell tab={tabOf(r)} route={r}/>}</motion.div>}
 
-function UserSync({r}){const {user}=useAuth();r.current=user;return null}
+function UserSync({r}){const {user}=useAuth();r.current=user;const id=user?user.id:null;useEffect(()=>{initStreak(id)},[id]);return null}
 
 export default function App(){
  const get=()=>{const h=location.hash.slice(1);return VALID.includes(h.split('/')[0])?h:HOME};
@@ -49,8 +51,9 @@ export default function App(){
  // Predicting needs an account. A guest is sent to Log in and returns to this page afterwards.
  const openPick=m=>{if(m&&!uref.current){toast('Log in to make a prediction');saveReturn(location.hash.slice(1)||HOME);location.hash='login';return}setModal(m)};
  const setDetail=m=>{if(m)nav('lmatch/'+m.id+'/overview')};
- const save=(m,p,edit)=>{setStore(s=>({...s,[m.id]:{...p,at:Date.now(),m:snap(m)}}));toast(`${edit?'Prediction updated':'Prediction locked'}: ${T[m.h][0]} vs ${T[m.a][0]}`)};
+ // Saving a prediction is the daily streak activity. completeToday() only counts (and celebrates) the first one each day.
+ const save=(m,p,edit)=>{setStore(s=>({...s,[m.id]:{...p,at:Date.now(),m:snap(m)}}));toast(`${edit?'Prediction updated':'Prediction locked'}: ${T[m.h][0]} vs ${T[m.a][0]}`);if(!edit&&uref.current)completeToday()};   // only a NEW prediction counts; editing an old one must not be a way to keep a streak alive
  const toggleFav=m=>{const on=!!favs[m.id];setFavs(f=>{const n={...f};if(n[m.id])delete n[m.id];else n[m.id]=snap(m);return n});toast(`${on?'Removed from favourites':'Added to favourites'}: ${T[m.h][0]} vs ${T[m.a][0]}`)};
  const preds=Object.fromEntries(Object.keys(store).map(k=>[k,store[k].result||'X']));
  return <Ctx.Provider value={{nav,toast,preds,points,store,save,modal,setModal,openPick,detail:null,setDetail,favs,toggleFav,toasts,theme,setTheme}}><AuthProvider><UserSync r={uref}/><SocialProvider>
-  <Router view={view}/><PredictionModal/><ShareModal/><UserModal/><Toasts/></SocialProvider></AuthProvider></Ctx.Provider>}
+  <Router view={view}/><PredictionModal/><ShareModal/><UserModal/><Toasts/><StreakCelebrationHost/></SocialProvider></AuthProvider></Ctx.Provider>}

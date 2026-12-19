@@ -111,3 +111,22 @@ Tabs: Overview, Statistics, Lineups, Timeline, H2H, Form, Standings (`lmatch/{id
 - Landscape notches: `body` and every fixed overlay respect `env(safe-area-inset-*)` (helpers: `.safe-sides`, `.inset-x-safe`, `.pop-right`).
 - Grids with no column template get a shrinkable default column (`:where(.grid)`), and form controls may shrink (`min-width:0`). Do not put a transform/filter on a wrapper that contains `position:fixed` elements.
 
+## 14. Design system (index.css + tailwind.config.js + ui.jsx)
+- **Palette (dark):** near-black page `--bg`, charcoal layers `--bg2` / `--card`, hairlines `--line`, text `--fg` / `--mute`. Lime (`--brand`, `#A3FF12`) is reserved for actions, live state, selection and progress; everything else stays neutral. Light theme tokens are unchanged.
+- **Surfaces:** `.surface-base` (card), `.surface-glow` (dark card lit from within), `.surface-hero` (the lime feature card), `.surface-live` (a match in play). Every existing `bg-card` also gets a faint top-light automatically. Radii: `rounded-2xl` = 1.25rem, `rounded-3xl` = 1.75rem (`rounded-card`, `rounded-hero` in Tailwind).
+- **Controls:** `Btn` (`.btn-lime` primary, secondary outline, 44px minimum height), `Pill` / `.pill` / `.pill-on` (categories, dates, filters), `ProgressBar` (`.progress-fill`), `Surface`, `Eyebrow` in `ui.jsx`. Type helpers: `.display`, `.eyebrow`, `.num`.
+- **Motion:** `live-dot`, `mascot-*`, `count-pop`, `check-in`, `confetti`, `ring-pulse`. All of it is disabled under `prefers-reduced-motion`.
+
+## 15. Streak architecture (mock data today, Supabase later)
+```
+streakMock.js  (source: where the data comes from)      <- the ONLY file that knows the data is fake
+streakLogic.js (rules: dates, current/longest, week, milestones, completeDay)   pure functions, no React / storage / network
+streakStore.js (state: load, completeToday(), celebration, useStreak())          tiny external store, no Provider
+StreakExperience.jsx / StreakCelebration.jsx / StreakMascot.jsx                  presentation only
+```
+- **Meaning of the numbers:** a *day streak* is consecutive days on which the user saved a **new** prediction (editing an old one does not count). Milestones (1, 3, 7, 14, 30, 100) are rules in `streakLogic.js`; "unlocked" is always computed from the best run, never stored.
+- **Mock source:** seeded from the existing `ME.streak` / `ME.longest` / `WEEKS` / `RECENT` in `compData.js` (5 days ending yesterday, best 11). It is stored in this browser only (`matchiq.streak.mock.v1:<userId>` in localStorage). It is not saved to an account or synced across devices, and the UI says so.
+- **Connecting Supabase later:** write an object with `{id, persistent:true, load(userId, today) -> data | Promise<data>, save(userId, data) -> void | Promise}` and call `setStreakSource(thatObject)`. `data` is `{v:1, activeDates:['YYYY-MM-DD'], longestEver, history:{weeks, recent}}` (one row per active day is enough). No component, rule or screen changes. The store already handles async sources, errors and out-of-order responses.
+- **Demo tools:** `localStorage.setItem('matchiq.streakDemo','1')` and reload the Streak screen to get buttons that set any streak count, complete today, or reset (mock source only; hidden for normal users).
+- **Where it is wired:** `App.jsx` calls `completeToday()` when a new prediction is saved and mounts `StreakCelebrationHost`; the header chip, Overview, Profile and the Competition card read `useStreak()`.
+
